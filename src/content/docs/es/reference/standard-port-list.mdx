@@ -26,4 +26,4 @@ La siguiente tabla se basa en el despliegue offline Enterprise New de seis VM. L
 | DB1, DB2 y Witness | DB1, DB2 y Witness | 5432 | TCP | Streaming replication / repmgr |
 | Nodos de aplicación | Servidor NFS | 2049 | TCP/UDP | Se usa cuando `NFS_ENABLED=true` |
 
-El despliegue compose actual no expone Redis, SourceFlow, EventFlow, Marimo ni EMQX Dashboard al exterior. Estos servicios solo son llamados por el backend dentro de la red de runtime de Docker.
+El despliegue compose actual no expone Redis, Marimo ni EMQX Dashboard al exterior. Estos servicios solo son llamados por el backend dentro de la red de runtime de Docker.

@@ -11,7 +11,7 @@ sidebar:
 
 | 层级 | 当前设计 | 高可用边界 |
 | --- | --- | --- |
-| 应用运行时 | Enterprise New compose 在固定的 `tier0_app_active_node` 上运行。 | `backend`、`redis`、`EMQX`、`SourceFlow`、`EventFlow`、`Marimo` 和 `OPC UA Server` 尚未自动多副本化。 |
+| 应用运行时 | Enterprise New compose 在固定的 `tier0_app_active_node` 上运行。 | `backend`、`redis`、`EMQX`、`Marimo` 和 `OPC UA Server` 尚未自动多副本化。 |
 | HTTP 入口 | 三台应用节点运行 keepalived APP VIP + HAProxy。 | VIP 可漂移。HAProxy 转发到活动节点的 `8088/TCP`，并检查 `/healthz`。 |
 | MQTT / OPC UA | EMQX 使用 `1883/8883/8083/8084`；OPC UA 使用 `4840`。 | 这些端口直接连接活动节点，不包含在 TCP VIP 代理中，因此不承诺协议入口高可用。 |
 | 数据库 | PostgreSQL / TimescaleDB 流复制 + repmgr + witness + DB VIP。 | primary 故障时 standby 可自动提升。异步复制不能承诺严格零 RPO。 |

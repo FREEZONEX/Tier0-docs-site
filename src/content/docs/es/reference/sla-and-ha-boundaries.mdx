@@ -11,7 +11,7 @@ Este documento aplica al despliegue completamente offline de seis VM: tres nodos
 
 | Capa | Diseño actual | Límite de alta disponibilidad |
 | --- | --- | --- |
-| Runtime de aplicación | Enterprise New compose se ejecuta en el `tier0_app_active_node` fijo. | `backend`, `redis`, `EMQX`, `SourceFlow`, `EventFlow`, `Marimo` y `OPC UA Server` todavía no son servicios multi-réplica automáticos. |
+| Runtime de aplicación | Enterprise New compose se ejecuta en el `tier0_app_active_node` fijo. | `backend`, `redis`, `EMQX`, `Marimo` y `OPC UA Server` todavía no son servicios multi-réplica automáticos. |
 | Entrada HTTP | Tres nodos de aplicación ejecutan keepalived APP VIP + HAProxy. | El VIP puede flotar. HAProxy reenvía al nodo activo en `8088/TCP` y comprueba `/healthz`. |
 | MQTT / OPC UA | EMQX usa `1883/8883/8083/8084`; OPC UA usa `4840`. | Se conectan directamente al nodo activo. No están incluidos en proxy TCP VIP, por lo que no se promete HA para entradas de protocolo. |
 | Base de datos | Replicación streaming PostgreSQL / TimescaleDB + repmgr + witness + DB VIP. | Si falla el primary, el standby puede promoverse automáticamente. La replicación asíncrona no puede prometer RPO cero estricto. |

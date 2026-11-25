@@ -19,7 +19,7 @@ UNS Agent 支持通过自然语言对话简单快速对工厂数据进行建模�
 ```mermaid
 flowchart RL
   source["数据连接<br/>(连接数据源)"]
-  event["事件流程<br/>(事件逻辑与报警)"]
+  event["事件处理<br/>(事件逻辑与报警)"]
   uns["UNS<br/>(建模)"]
 
   source -->|"搅拌罐数据"| uns
@@ -43,7 +43,7 @@ flowchart RL
     ```
 3. 确认模型完整后，输入提示词，让 Agent 将对应数据连接到模型。
     ```text
-    创建一个数据连接，向这 2 个 topic 发送数据，并模拟合理的数据。
+    将模拟数据连接到这 2 个 topic。
     ```
 
     :::tip[当你有真实数据源时]
@@ -55,7 +55,7 @@ flowchart RL
     - 干烧报警：当水位低于 15%、温度高于 90°C 且加热器开启时触发。
 
     ```md
-    为以下报警逻辑创建一个事件流程：
+    创建以下报警逻辑：
       - Warning：当 level < 20 且 heater_status = true 时触发。
       - Critical：当 level < 15、temperature > 90 且 heater_status = true 时触发。
       - 当 level > 25 或 heater_status = false 时清除当前报警。

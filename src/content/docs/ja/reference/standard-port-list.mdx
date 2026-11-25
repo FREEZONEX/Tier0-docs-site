@@ -26,4 +26,4 @@ sidebar:
 | DB1、DB2、Witness | DB1、DB2、Witness | 5432 | TCP | Streaming replication / repmgr |
 | アプリケーションノード | NFS server | 2049 | TCP/UDP | `NFS_ENABLED=true` の場合に使用 |
 
-現在の compose デプロイでは、Redis、SourceFlow、EventFlow、Marimo、EMQX Dashboard は外部に公開されません。これらのサービスは Docker runtime ネットワーク内の backend からのみ呼び出されます。
+現在の compose デプロイでは、Redis、Marimo、EMQX Dashboard は外部に公開されません。これらのサービスは Docker runtime ネットワーク内の backend からのみ呼び出されます。

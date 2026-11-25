@@ -11,7 +11,7 @@ sidebar:
 
 | レイヤー | 現在の設計 | 高可用性の境界 |
 | --- | --- | --- |
-| アプリケーションランタイム | Enterprise New compose は固定の `tier0_app_active_node` 上で実行されます。 | `backend`、`redis`、`EMQX`、`SourceFlow`、`EventFlow`、`Marimo`、`OPC UA Server` はまだ自動マルチレプリカサービスではありません。 |
+| アプリケーションランタイム | Enterprise New compose は固定の `tier0_app_active_node` 上で実行されます。 | `backend`、`redis`、`EMQX`、`Marimo`、`OPC UA Server` はまだ自動マルチレプリカサービスではありません。 |
 | HTTP 入口 | 3 台のアプリケーションノードで keepalived APP VIP + HAProxy を実行します。 | VIP は浮動できます。HAProxy はアクティブノードの `8088/TCP` に転送し、`/healthz` を確認します。 |
 | MQTT / OPC UA | EMQX は `1883/8883/8083/8084`、OPC UA は `4840` を使用します。 | これらはアクティブノードへ直接接続します。TCP VIP プロキシには含まれないため、プロトコル入口の HA は保証されません。 |
 | データベース | PostgreSQL / TimescaleDB ストリーミングレプリケーション + repmgr + witness + DB VIP。 | primary 障害時に standby を自動昇格できます。非同期レプリケーションは厳密なゼロ RPO を保証できません。 |

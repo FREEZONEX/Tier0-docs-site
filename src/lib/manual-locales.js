@@ -102,7 +102,6 @@ const STRINGS = {
 	'Read, write, and manage Unified Namespace data.': ['读取、写入和管理统一命名空间数据。', 'Unified Namespace のデータの読み取り、書き込み、管理。', 'Leer, escribir y gestionar datos de Unified Namespace.', 'Unified Namespace 데이터 읽기, 쓰기 및 관리.'],
 	'Upload, download, and manage stored files.': ['上传、下载和管理存储文件。', '保存されたファイルのアップロード、ダウンロード、管理。', 'Subir, descargar y gestionar archivos almacenados.', '저장된 파일 업로드, 다운로드 및 관리.'],
 	'Verify the current OpenAPI identity and permissions.': ['验证当前 OpenAPI 身份与权限。', '現在の OpenAPI の ID と権限の確認。', 'Verificar la identidad y los permisos actuales de OpenAPI.', '현재 OpenAPI ID 및 권한 확인.'],
-	'Manage Source Flow and Event Flow definitions.': ['管理 Source Flow 与 Event Flow 定义。', 'Source Flow と Event Flow の定義の管理。', 'Gestionar las definiciones de Source Flow y Event Flow.', 'Source Flow 및 Event Flow 정의 관리.'],
 	'Read platform information and manage projects.': ['读取平台信息并管理项目。', 'プラットフォーム情報の読み取りとプロジェクトの管理。', 'Leer información de la plataforma y gestionar proyectos.', '플랫폼 정보 읽기 및 프로젝트 관리.'],
 	'Create and remove MQTT credentials.': ['创建和删除 MQTT 凭据。', 'MQTT 認証情報の作成と削除。', 'Crear y eliminar credenciales MQTT.', 'MQTT 자격 증명 생성 및 삭제.'],
 };

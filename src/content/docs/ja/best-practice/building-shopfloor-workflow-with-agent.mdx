@@ -18,8 +18,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 ```mermaid
 flowchart RL
-  source["Source Flow<br/>(データソース接続)"]
-  event["Event Flow<br/>(イベントロジックとアラーム)"]
+  source["データ接続<br/>(データソース接続)"]
+  event["イベント処理<br/>(イベントロジックとアラーム)"]
   uns["UNS<br/>(モデリング)"]
 
   source -->|"混合タンクデータ"| uns
@@ -43,7 +43,7 @@ flowchart RL
     ```
 3. モデルが完成したことを確認したら、対応するデータをモデルに接続するプロンプトを入力します。
     ```text
-    この 2 つの topic にデータを送信する Source Flow を作成し、妥当なデータをシミュレートしてください。
+    この 2 つの topic にシミュレーションデータを接続してください。
     ```
 
     :::tip[実際のデータソースがある場合]
@@ -55,7 +55,7 @@ flowchart RL
     - 空焚きアラーム：水位が 15% 未満、温度が 90°C を超え、ヒーターがオンの場合に発生します。
 
     ```md
-    次のアラームロジックの Event Flow を作成してください：
+    次のアラームロジックを作成してください：
       - Warning：level < 20 かつ heater_status = true のときに発生。
       - Critical：level < 15、temperature > 90、heater_status = true のときに発生。
       - level > 25 または heater_status = false のとき、アクティブなアラームをクリア。

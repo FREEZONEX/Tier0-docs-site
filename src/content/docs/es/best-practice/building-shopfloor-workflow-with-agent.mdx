@@ -18,8 +18,8 @@ Un tanque de mezcla combina materiales mientras los calienta. Crea un modelo de 
 
 ```mermaid
 flowchart RL
-  source["Source Flow<br/>(conectar fuentes de datos)"]
-  event["Event Flow<br/>(lógica de eventos y alarma)"]
+  source["Conexión de datos<br/>(conectar fuentes de datos)"]
+  event["Procesamiento de eventos<br/>(lógica de eventos y alarma)"]
   uns["UNS<br/>(modelado)"]
 
   source -->|"datos del tanque de mezcla"| uns
@@ -43,7 +43,7 @@ flowchart RL
     ```
 3. Cuando confirmes que el modelo está completo, introduce el prompt para que el Agent conecte los datos correspondientes al modelo.
     ```text
-    Crea un Source Flow para enviar datos a estos 2 topics y simula datos razonables.
+    Conecta datos simulados a estos 2 topics.
     ```
 
     :::tip[Cuando tengas fuentes de datos reales]
@@ -55,7 +55,7 @@ flowchart RL
     - Alarma de calentamiento en seco: se activa cuando el nivel de agua es inferior al 15%, la temperatura supera 90°C y el calentador está encendido.
 
     ```md
-    Crea un Event Flow para la siguiente lógica de alarma:
+    Crea la siguiente lógica de alarma:
       - Warning: activar cuando level < 20 y heater_status = true.
       - Critical: activar cuando level < 15, temperature > 90 y heater_status = true.
       - Limpiar la alarma activa cuando level > 25 o heater_status = false.

@@ -20,8 +20,8 @@ A mixing tank mixes materials while heating them. Build a data model and collect
 
 ```mermaid
 flowchart RL
-  source["Source Flow<br/>(connect data sources)"]
-  event["Event Flow<br/>(event logic and alarm)"]
+  source["Data connection<br/>(connect data sources)"]
+  event["Event processing<br/>(event logic and alarm)"]
   uns["UNS<br/>(modeling)"]
 
   source -->|"mixing tank data"| uns
@@ -44,7 +44,7 @@ flowchart RL
     ```
 3. Once you confirm that the model is complete, enter the prompt and let the agent connect the corresponding data to the model.
     ```text
-    Create a source flow to send data to these 2 topics, simulate reasonable data.
+    Connect simulated data to these 2 topics.
     ```
 
     :::tip[When you have actual data sources]
@@ -56,7 +56,7 @@ flowchart RL
     - Dry-heating alarm: Triggered when the water level is below 15%, temperature is above 90°C and the heater is on.
     
     ```md
-    Create an Event Flow for the following alarm logic:
+    Create the following alarm logic:
       - Warning: Trigger when level < 20 and heater_status = true.
       - Critical: Trigger when level < 15, temperature > 90, and heater_status = true.
       - Clear the active alarm when level > 25 or heater_status = false.

@@ -11,7 +11,7 @@ sidebar:
 
 | Layer | Current Design | High Availability Boundary |
 | --- | --- | --- |
-| Application runtime | Enterprise New compose는 고정된 `tier0_app_active_node`에서 실행됩니다. | `backend`, `redis`, `EMQX`, `SourceFlow`, `EventFlow`, `Marimo`, `OPC UA Server`는 아직 automatic multi-replica service가 아닙니다. |
+| Application runtime | Enterprise New compose는 고정된 `tier0_app_active_node`에서 실행됩니다. | `backend`, `redis`, `EMQX`, `Marimo`, `OPC UA Server`는 아직 automatic multi-replica service가 아닙니다. |
 | HTTP entry | 3개의 application node가 keepalived APP VIP + HAProxy를 실행합니다. | VIP는 float할 수 있습니다. HAProxy는 `8088/TCP`의 active node로 forward하고 `/healthz`를 check합니다. |
 | MQTT / OPC UA | EMQX는 `1883/8883/8083/8084`를 사용하고 OPC UA는 `4840`을 사용합니다. | 이들은 active node에 직접 연결됩니다. TCP VIP proxying에 포함되지 않으므로 protocol-entry HA는 약속하지 않습니다. |
 | Database | PostgreSQL / TimescaleDB streaming replication + repmgr + witness + DB VIP. | primary 장애 시 standby를 자동 promote할 수 있습니다. asynchronous replication은 strict zero RPO를 약속할 수 없습니다. |

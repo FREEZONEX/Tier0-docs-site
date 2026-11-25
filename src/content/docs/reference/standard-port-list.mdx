@@ -26,4 +26,4 @@ The following table is based on the Enterprise New six-VM offline deployment. Cu
 | DB1, DB2, and witness | DB1, DB2, and witness | 5432 | TCP | Streaming replication / repmgr |
 | Application nodes | NFS server | 2049 | TCP/UDP | Used when `NFS_ENABLED=true` |
 
-The current compose deployment does not expose Redis, SourceFlow, EventFlow, Marimo, or the EMQX Dashboard externally. These services are only called by the backend inside the Docker runtime network.
+The current compose deployment does not expose Redis, Marimo, or the EMQX Dashboard externally. These services are only called by the backend inside the Docker runtime network.

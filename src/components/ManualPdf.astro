@@ -36,7 +36,7 @@ const HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', '
 const openApiPaths = (openApiSpec.paths ?? {}) as Record<string, Record<string, unknown>>;
 const apiOperations = Object.entries(openApiPaths).flatMap(([path, pathItem]) =>
 	Object.entries(pathItem)
-		.filter(([method]) => HTTP_METHODS.has(method.toLowerCase()))
+		.filter(([method]) => HTTP_METHODS.has(method.toLowerCase()) && !path.startsWith('/flow/'))
 		.map(([method, operation]) => ({
 			method: method.toUpperCase(),
 			path,
@@ -47,7 +47,6 @@ const API_GROUPS = [
 	{ name: 'UNS', description: 'Read, write, and manage Unified Namespace data.' },
 	{ name: 'Assets', description: 'Upload, download, and manage stored files.' },
 	{ name: 'Authentication', description: 'Verify the current OpenAPI identity and permissions.' },
-	{ name: 'Flow', description: 'Manage Source Flow and Event Flow definitions.' },
 	{ name: 'Platform and Projects', description: 'Read platform information and manage projects.' },
 	{ name: 'MQTT Authentication', description: 'Create and remove MQTT credentials.' },
 ] as const;
@@ -56,9 +55,8 @@ function groupForPath(path: string): (typeof API_GROUPS)[number] {
 	if (path.startsWith('/uns/')) return API_GROUPS[0];
 	if (path.startsWith('/assets/')) return API_GROUPS[1];
 	if (path.startsWith('/auth/')) return API_GROUPS[2];
-	if (path.startsWith('/flow/')) return API_GROUPS[3];
-	if (path.startsWith('/mqtt-auth/')) return API_GROUPS[5];
-	return API_GROUPS[4];
+	if (path.startsWith('/mqtt-auth/')) return API_GROUPS[4];
+	return API_GROUPS[3];
 }
 
 function operationRank(path: string): number {
@@ -73,7 +71,7 @@ const groupedApiOperations = API_GROUPS.map((group) => ({
 })).filter((group) => group.operations.length > 0);
 const apiSchemas = Object.entries(
 	((openApiSpec.components ?? {}).schemas ?? {}) as Record<string, unknown>
-).sort(([left], [right]) => left.localeCompare(right));
+).filter(([name, schema]) => !/source\s?flow|event\s?flow/i.test(name + JSON.stringify(schema))).sort(([left], [right]) => left.localeCompare(right));
 const formatApiJson = (value: unknown) => JSON.stringify(value, null, 2);
 
 type OpenApiRecord = Record<string, unknown>;

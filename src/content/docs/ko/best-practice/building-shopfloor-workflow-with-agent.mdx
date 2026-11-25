@@ -18,8 +18,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 ```mermaid
 flowchart RL
-  source["Source Flow<br/>(데이터 소스 연결)"]
-  event["Event Flow<br/>(이벤트 로직 및 알람)"]
+  source["데이터 연결<br/>(데이터 소스 연결)"]
+  event["이벤트 처리<br/>(이벤트 로직 및 알람)"]
   uns["UNS<br/>(모델링)"]
 
   source -->|"믹싱 탱크 데이터"| uns
@@ -43,7 +43,7 @@ flowchart RL
     ```
 3. 모델이 완성되었는지 확인한 뒤, 해당 데이터를 모델에 연결하도록 프롬프트를 입력합니다.
     ```text
-    이 2개 topic으로 데이터를 보내는 Source Flow를 만들고 합리적인 데이터를 시뮬레이션해 주세요.
+    이 2개 topic에 시뮬레이션 데이터를 연결해 주세요.
     ```
 
     :::tip[실제 데이터 소스가 있는 경우]
@@ -55,7 +55,7 @@ flowchart RL
     - 건식 가열 알람: 수위가 15% 미만이고 온도가 90°C를 초과하며 히터가 켜져 있을 때 트리거됩니다.
 
     ```md
-    다음 알람 로직을 위한 Event Flow를 만들어 주세요:
+    다음 알람 로직을 만들어 주세요:
       - Warning: level < 20 이고 heater_status = true 일 때 트리거.
       - Critical: level < 15, temperature > 90, heater_status = true 일 때 트리거.
       - level > 25 또는 heater_status = false 이면 활성 알람을 해제.
