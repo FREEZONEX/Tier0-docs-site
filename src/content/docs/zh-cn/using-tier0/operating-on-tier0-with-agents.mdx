@@ -9,7 +9,7 @@ sidebar:
 import AgentIcons from '../../../../components/AgentIcons.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-通过 MCP 将 AI Agent 连接到 Tier0。Agent 可以在你授予的权限范围内查找并调用平台 API。
+通过 MCP 将 AI Agent 连接到 Tier0。Agent 可以在你授予的权限范围内查找并调用平台 API，使用平台功能。
 
 <AgentIcons />
 
@@ -18,7 +18,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 - Agent 客户端需要支持通过 HTTP 连接远程 MCP。
 :::
 
-## 连接 Agent
+## 连接及鉴权
 
 :::tip[让 Agent 帮你连接]
 使用以下提示词，让你的 Agent 添加 Tier0 MCP：
@@ -32,7 +32,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 :::
 
 :::note
-以下以 Codex 为例。
+以下操作以 Codex 为例。
 :::
 
 <Tabs syncKey="edition">
@@ -50,7 +50,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
        ```bash
        codex mcp add tier0 --url https://your-tier0-url/mcp --oauth-client-registration dcr
        ```
-    2. 授权 Workspace 并授予相应权限：
+    2. 授权工作空间并授予相应权限：
        ```bash
        codex mcp login tier0 --oauth-client-registration dcr
        ```
@@ -75,7 +75,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 先让 Agent 使用 `docs` 和 `search` 找到所需操作，再使用 `execute` 调用。例如：
 
 ```text
-读取我的 Workspace 中 `Plant/Line1/Metric/Temperature` 的当前值。
+读取我的工作空间中 `Plant/Line1/Metric/Temperature` 的当前值。
 ```
 
 :::tip[未获得结果时]

@@ -169,14 +169,14 @@ export default defineConfig({
 							slug: 'using-tier0/building-apps',
 						},
 						{
-							label: 'Building Digital Twins',
-							translations: { 'zh-CN': '构建数字孪生', ja: 'デジタルツインの構築', es: 'Construir gemelos digitales', ko: '디지털 트윈 구축하기' },
-							slug: 'using-tier0/building-digital-twins',
-						},
-						{
 							label: 'Preparing Data Foundation',
 							translations: { 'zh-CN': '准备数据基础', ja: 'データ基盤を準備する', es: 'Preparar los fundamentos de datos', ko: '데이터 기반 준비' },
 							slug: 'using-tier0/preparing-data-foundation',
+						},
+						{
+							label: 'Building Digital Twins',
+							translations: { 'zh-CN': '构建数字孪生', ja: 'デジタルツインの構築', es: 'Construir gemelos digitales', ko: '디지털 트윈 구축하기' },
+							slug: 'using-tier0/building-digital-twins',
 						},
 						{
 							label: 'Manage Data from Center to Edge',
@@ -190,7 +190,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Operating on Tier0 with Agents',
-							translations: { 'zh-CN': '用 Agents 操作 Tier0', ja: 'Agents で Tier0 を操作する', es: 'Operar Tier0 con Agents', ko: 'Agent로 Tier0 운영' },
+							translations: { 'zh-CN': '用 Agent 操作 Tier0', ja: 'Agents で Tier0 を操作する', es: 'Operar Tier0 con Agents', ko: 'Agent로 Tier0 운영' },
 							slug: 'using-tier0/operating-on-tier0-with-agents',
 						},
 					],

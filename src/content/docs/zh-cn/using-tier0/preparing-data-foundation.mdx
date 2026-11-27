@@ -8,18 +8,21 @@ sidebar:
 import { Steps } from '@astrojs/starlight/components';
 
 
-Tier0 为自定义应用建立数据基础：接收应用业务数据、连接现有系统和设备的数据源，并将数据集成到统一模型供应用使用。
+Tier0 为应用建立数据基础：
+- 接收应用业务数据
+- 连接现有系统和设备的数据源
+- 将数据集成到统一模型供应用使用。
 
 :::tip[数据工作由谁负责]
-- 数据源连接，尤其需要认证的连接，由你处理。
+- 需要认证的数据源连接由用户处理。
 - 在 Cloud 和 Enterprise 上，Agent 负责其余工作，包括数据采集、映射和建模。
 :::
 
 ## 数据基础概念
 
-### Namespace
+### 命名空间
 
-所有数据都建模到 **Namespace** 下的 **Tables**，并按数据类型组织。
+所有数据都建模到 **命名空间** 下的 **数据表**里，并按数据类型组织。
 
 - 主要来自业务系统的关系数据存储在 **Record** 表中。
 - 主要来自设备的时序数据存储在 **Sample** 表中。
@@ -28,7 +31,7 @@ Tier0 为自定义应用建立数据基础：接收应用业务数据、连接�
 
 ```mermaid
 flowchart TB
-  namespace["Namespace"] --> table["Table"]
+  namespace["命名空间"] --> table["数据表"]
   table --> record["Record 表<br/>关系数据"]
   table --> sample["Sample 表<br/>时序数据"]
   classDef t0accent fill:#B2ED1D,stroke:#73B200,color:#171717
@@ -56,7 +59,7 @@ flowchart LR
 ### 数据连接
 
 - **数据源**：连接外部数据服务器，通常需要认证。
-- **数据流**：从服务器采集数据，按需处理，并存入 **Namespace** 模型。
+- **数据流**：从服务器采集数据，按需处理，并存入 **命名空间** 数据表。
 
 <div class="t0-compact-mermaid t0-foundation-mermaid" style="max-width: 450px; margin-inline: auto;">
 
@@ -72,19 +75,21 @@ flowchart LR
 ## 构建数据基础
 
 <Steps>
-1. 在 **Builder** 中构建应用，让 Agent 在 **Namespace** 中准备业务数据模型。
+1. 在 **Builder** 中构建应用，让 Agent 在 **命名空间** 中准备业务数据表。
+
 	:::note
-	除非 Prompt 明确指定，否则 Agent 会根据应用业务逻辑自动生成数据模型。
+	除非提示词明确指定，否则 Agent 会根据应用业务逻辑自动生成数据模型。
 	:::
-2. 在 **Connect** > **数据源** 中连接所需数据源并配置认证。
-3. 让 Agent 创建**数据流**，从已连接的数据源采集和处理数据，写入应用生成的 **Namespace** 模型。
+
+2. 在 **数据连接** > **数据源** 中连接所需数据源并配置认证。
+3. 让 Agent 创建**数据流**，从已连接的数据源采集和处理数据，写入应用生成的 **命名空间** 数据表。
 </Steps>
 
 :::tip[了解数据流向]
-完成数据源连接、Stream 处理以及 Namespace 建模和存储的整个流程后，**Namespace** > **Data Flow** 下会形成数据流向图，展示 Cloud 和 Edge 上的数据血缘关系。
+完成数据源连接、数据流处理以及命名空间建模和存储的整个流程后，**命名空间** > **数据流转** 下会形成数据流向图，展示 Cloud 和 Edge 上的数据血缘关系。
 :::
 
 ## 下一步
 
-- [构建应用](../building-apps/) — 使用 UNS 数据构建工业应用。
+- [构建应用](../building-apps/) — 使用命名空间数据构建工业应用。
 - [操作工厂数据](../working-with-factory-data/) — 读取和使用已连接的数据。
