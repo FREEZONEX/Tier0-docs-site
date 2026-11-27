@@ -100,12 +100,15 @@ function adjustMermaidEdgeLabels(root) {
 		const labelWidth = foreignObject ? Number(foreignObject.getAttribute('width')) || 60 : 60;
 		const labelHeight = foreignObject ? Number(foreignObject.getAttribute('height')) || 24 : 24;
 
+		const forceRight = root.closest('.t0-journey-mermaid') &&
+			['跳过可选步骤', '任意の手順を省略', '선택 단계 건너뛰기']
+				.some((text) => labelInner.textContent?.includes(text));
 		const preferSide =
 			Math.abs(dy) >= Math.abs(dx) ||
 			(dy > 0 && Math.abs(dx) > Math.abs(dy) * 0.9 && Math.abs(dy) > 80);
 
-		if (preferSide) {
-			const placeRight = dx > 0;
+		if (preferSide || forceRight) {
+			const placeRight = forceRight || dx > 0;
 			const offsetX = placeRight ? sideGap : -labelWidth - sideGap;
 			labelInner.setAttribute(
 				'transform',
