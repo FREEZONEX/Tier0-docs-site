@@ -6,6 +6,7 @@ sidebar:
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
+editions: [enterprise]
 ---
 
 ## Objetivo del plan
@@ -25,7 +26,7 @@ Este plan aplica solo a Fleet Center. Los nodos Branch Enterprise se instalan co
 
 ## Topología general
 
-<img class="t0-topology" src="/images/enterprise-ha-overview.es.svg" alt="Plan de despliegue de alta disponibilidad overall topology" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-overview.es.svg"} alt="Plan de despliegue de alta disponibilidad overall topology" />
 
 La ruta principal de solicitudes es:
 
@@ -62,7 +63,7 @@ Antes de implementar, confirme el nombre de la NIC de negocio, prefijo IPv4, gat
 
 ## Responsabilidades de las seis máquinas
 
-<img class="t0-topology" src="/images/enterprise-ha-six-node.es.svg" alt="Plan de despliegue de alta disponibilidad six-machine architecture" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-six-node.es.svg"} alt="Plan de despliegue de alta disponibilidad six-machine architecture" />
 
 | Máquina | Componentes desplegados por defecto | Responsabilidad clave |
 | --- | --- | --- |

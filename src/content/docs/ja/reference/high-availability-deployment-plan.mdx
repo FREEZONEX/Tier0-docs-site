@@ -6,6 +6,7 @@ sidebar:
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
+editions: [enterprise]
 ---
 
 ## 計画の目的
@@ -27,7 +28,7 @@ tableOfContents:
 
 ## 全体トポロジー
 
-<img class="t0-topology" src="/images/enterprise-ha-overview.ja.svg" alt="Tier0 Enterprise 全体トポロジー" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-overview.ja.svg"} alt="Tier0 Enterprise 全体トポロジー" />
 
 主要なリクエスト経路は次のとおりです。
 
@@ -64,7 +65,7 @@ tableOfContents:
 
 ## 6 台の役割
 
-<img class="t0-topology" src="/images/enterprise-ha-six-node.ja.svg" alt="Tier0 Enterprise 6 台 Active/Standby 構成" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-six-node.ja.svg"} alt="Tier0 Enterprise 6 台 Active/Standby 構成" />
 
 | マシン | デフォルトでデプロイするコンポーネント | 主な責務 |
 | --- | --- | --- |

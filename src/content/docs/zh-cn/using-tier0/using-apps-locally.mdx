@@ -1,0 +1,22 @@
+---
+title: 在本地使用应用
+description: 在本地部署的 Tier0 Enterprise 环境中使用应用。
+editions: [enterprise]
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+你可以在 Tier0 Cloud 中使用 AI Agent 构建工业应用，再将应用导出到 Enterprise，在本地环境中日常使用，以节省资源。
+
+:::note[注意事项]
+- 在 Cloud Builder 中生成应用时，请在提示词中明确说明应用的数据来源。
+- 确保提示词中指定的源数据表与 Enterprise 中的数据表一致，使应用导入 Enterprise 后能够正常运行。
+:::
+
+<Steps>
+1. 在 Tier0 Cloud 中构建应用，并在提示词中明确说明输入数据来源。
+2. 在 Enterprise 中准备与提示词描述一致的数据基础。
+3. 从 Cloud 导出应用，包括应用运行过程中生成的必要 UNS 数据表。
+4. 在 **App** 中导入应用，并为用户分配角色。
+5. 在 **Launchpad** 中使用应用。
+</Steps>

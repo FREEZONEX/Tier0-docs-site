@@ -5,7 +5,7 @@ editions: [cloud, enterprise, edge]
 sidebar:
   order: 2
 ---
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 
 Tier0 为应用建立数据基础：
@@ -15,7 +15,7 @@ Tier0 为应用建立数据基础：
 
 :::tip[数据工作由谁负责]
 - 需要认证的数据源连接由用户处理。
-- 在 Cloud 和 Enterprise 上，Agent 负责其余工作，包括数据采集、映射和建模。
+- Agent 负责其余工作，包括数据采集、映射和建模。
 :::
 
 ## 数据基础概念
@@ -74,6 +74,9 @@ flowchart LR
 
 ## 构建数据基础
 
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
 <Steps>
 1. 在 **Builder** 中构建应用，让 Agent 在 **命名空间** 中准备业务数据表。
 
@@ -88,6 +91,19 @@ flowchart LR
 :::tip[了解数据流向]
 完成数据源连接、数据流处理以及命名空间建模和存储的整个流程后，**命名空间** > **数据流转** 下会形成数据流向图，展示 Cloud 和 Edge 上的数据血缘关系。
 :::
+
+</TabItem>
+<TabItem label="Enterprise">
+
+Enterprise 的数据基础构建步骤待补充。
+
+</TabItem>
+<TabItem label="Edge">
+
+Edge 的数据基础构建步骤待补充。
+
+</TabItem>
+</Tabs>
 
 ## 下一步
 

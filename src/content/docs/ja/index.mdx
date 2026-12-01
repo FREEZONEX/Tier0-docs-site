@@ -4,6 +4,7 @@ description: Tier0 Unified Namespace で構築を始める — プロンプト�
 tableOfContents: false
 prev: false
 next: false
+editions: [edge, cloud, enterprise]
 ---
 
 <section class="t0-banner t0-frame accent not-content">
@@ -12,7 +13,7 @@ next: false
 		<p class="t0-tag">Tier0 で構築を始める</p>
 		<h2>これをコードエージェントに貼り付け</h2>
 		<p>MCP でエージェントを Tier0 に接続できます。</p>
-		<pre class="t0-prompt" id="t0-agent-prompt">{`https://docs.tier0.app/using-tier0/operating-on-tier0-with-agents/ を読み、MCP で Tier0 に接続して、Tier0 の操作を手伝ってください。`}</pre>
+		<pre class="t0-prompt" id="t0-agent-prompt">{`https://tier0.app/docs/using-tier0/operating-on-tier0-with-agents/ を読み、MCP で Tier0 に接続して、Tier0 の操作を手伝ってください。`}</pre>
 		<button class="t0-copy" id="t0-copy-btn" type="button">
 			<svg class="t0-copy-icon t0-copy-icon--copy" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 				<rect x="5" y="5" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.25" />
@@ -27,11 +28,11 @@ next: false
 	<div class="t0-banner-side">
 		<div class="t0-side-group">
 			<p class="t0-side-label">MCP でエージェントを接続</p>
-			<a class="t0-side-link" href="/ja/using-tier0/operating-on-tier0-with-agents/">MCP 接続ガイド</a>
+			<a class="t0-side-link" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ja/using-tier0/operating-on-tier0-with-agents/"}>MCP 接続ガイド</a>
 		</div>
 		<div class="t0-side-group">
 			<p class="t0-side-label">エージェント向けエンドポイント:</p>
-			<a class="t0-side-link" href="/llms.txt">/llms.txt</a>
+			<a class="t0-side-link" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "llms.txt"}>/llms.txt</a>
 		</div>
 	</div>
 </section>
@@ -41,7 +42,7 @@ document.getElementById('t0-copy-btn').addEventListener('click', function () {
 	var b = this;
 	var label = b.querySelector('.t0-copy-label');
 	var defaultLabel = label.textContent;
-	var text = document.getElementById('t0-agent-prompt').innerText;
+	var text = document.getElementById('t0-agent-prompt').innerText.replace('https://tier0.app/docs/', location.origin + '/docs/');
 	var done = function () {
 		b.classList.add('is-copied');
 		label.textContent = 'コピーしました';
@@ -75,15 +76,15 @@ document.getElementById('t0-copy-btn').addEventListener('click', function () {
 </div>
 
 <section class="t0-grid not-content">
-	<a class="t0-cell" href="/ja/best-practice/permissions/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ja/best-practice/permissions/"}>
 		<span class="t0-tag">アクセス</span>
 		<div class="t0-cell-body"><h3>RBAC アクセス制御</h3><p>ワークスペースのシートとビジネスロールで、プラットフォームとアプリへのアクセスを管理します。</p><span class="t0-more">続きを読む</span></div>
 	</a>
-	<a class="t0-cell" href="/ja/best-practice/connecting-industrial-protocols/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ja/best-practice/connecting-industrial-protocols/"}>
 		<span class="t0-tag">データ</span>
 		<div class="t0-cell-body"><h3>データソースの接続</h3><p>産業機器や業務システムなどのデータを UNS に接続します。</p><span class="t0-more">続きを読む</span></div>
 	</a>
-	<a class="t0-cell" href="/ja/best-practice/security-and-resilience/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ja/best-practice/security-and-resilience/"}>
 		<span class="t0-tag">セキュリティ</span>
 		<div class="t0-cell-body">
 			<h3>セキュリティとレジリエンス</h3>

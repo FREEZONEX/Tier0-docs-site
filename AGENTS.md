@@ -31,11 +31,12 @@ Tier0 ships as **Edge** (open source), **Cloud** (SaaS), **Enterprise** (private
 ```yaml
 ---
 title: Analytics
-editions: [cloud, enterprise]   # omit entirely on edition-agnostic pages
+editions: [cloud, enterprise]   # every page declares applicable editions
 ---
 ```
 
 - Badges render automatically under the h1.
+- Edition-agnostic pages declare `editions: [edge, cloud, enterprise]`.
 - Where editions diverge hard (install/setup), use `<Tabs syncKey="edition">` — the reader's choice persists site-wide.
 - Pages exclusive to Cloud/Enterprise get a short `:::note[Edge edition]` aside pointing Edge users to their alternative.
 
@@ -74,7 +75,7 @@ Four locales: **en** (root, no URL prefix), **zh-cn**, **ja**, **es**. Author in
 
 ## Known TODOs before going live
 
-1. `site` in astro.config.mjs is a placeholder (`https://docs.tier0.app`) — set the real domain (llms.txt links depend on it; also update the llms.txt URL inside the homepage copy-prompt).
+1. Docs canonical defaults to `https://tier0.app/docs/` via `SITE_URL` and `BASE_PATH`; keep proxy prefix handling aligned with the build.
 2. ~~Edit-link repo~~ — done: `github.com/FREEZONEX/Tier0-docs-site`.
 3. Prices on Choosing the Best Version are snapshots — sync with tier0.app/pricing before release.
 4. No CI yet — recommend a workflow that runs `npm run build` on PRs.

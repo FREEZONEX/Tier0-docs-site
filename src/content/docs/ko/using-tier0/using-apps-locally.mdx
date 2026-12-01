@@ -1,0 +1,22 @@
+---
+title: 로컬에서 앱 사용하기
+description: 로컬 Tier0 Enterprise 환경에서 앱을 사용합니다.
+editions: [enterprise]
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Tier0 Cloud에서 AI Agent로 산업용 앱을 만든 다음 Enterprise로 내보내 로컬 환경에서 일상적으로 사용하면 리소스를 절약할 수 있습니다.
+
+:::note[주의할 점]
+- Cloud Builder에서 앱을 생성할 때 프롬프트에 앱의 입력 데이터 소스를 명확히 지정하세요.
+- 프롬프트에 지정한 원본 데이터 테이블이 Enterprise의 테이블과 일치하는지 확인하세요. 그래야 Cloud에서 Enterprise로 가져온 후에도 앱이 정상적으로 작동합니다.
+:::
+
+<Steps>
+1. 프롬프트에 입력 데이터 소스를 명확히 지정하고 Tier0 Cloud에서 앱을 만듭니다.
+2. 프롬프트에 설명한 내용과 일치하는 데이터 기반을 Enterprise에 준비합니다.
+3. 앱 실행 중 생성된 필수 UNS 데이터 테이블을 포함하여 Cloud에서 앱을 내보냅니다.
+4. **App**에서 앱을 가져오고 사용자에게 역할을 할당합니다.
+5. **Launchpad**에서 앱을 사용합니다.
+</Steps>

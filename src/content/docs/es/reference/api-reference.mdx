@@ -1,25 +1,51 @@
 ---
 title: Referencia de API
 description: Conecta con la API de Tier0, comprueba las respuestas y reintenta escrituras de forma segura.
+editions: [cloud, enterprise]
 ---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Conexión y autenticación
 
 - **URL base**: `https://<your-tier0-host>/openapi/v2`
 - **Autenticación**: Envía la clave API de Tier0 en la cabecera `x-api-key`.
+- Guarda las claves API solo en un servidor de confianza; no las incluyas en URL, código del navegador ni registros.
 
-## Comprobación de resultados
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
+Consulta los [endpoints OpenAPI de Cloud](../tier0-openapi/) para ver rutas, parámetros, límites y esquemas de respuesta.
+
+### Comprobación de resultados
 
 - Para solicitudes `/uns/`, comprueba el estado HTTP y el cuerpo. Una respuesta correcta tiene estado `2xx` y `code: 0`; el resultado está en `data`.
 - En caso de error, consulta `error.code` y conserva `requestId` para investigar.
 - En solicitudes por lotes, comprueba cada elemento incluso si el estado HTTP es `200`; algunos pueden haber fallado.
 
-## Reintentos de escritura
+### Reintentos de escritura
 
 - Consulta `error.execution` para saber si la escritura no comenzó, se revirtió, se confirmó o tiene un resultado desconocido.
 - Solo si `error.retry.safe` es `true`, reintenta la misma solicitud con la misma clave de idempotencia. Si se indica una espera, respeta como mínimo `error.retry.afterMs` o la cabecera `Retry-After`.
 - Si se confirmó parte de un lote, comprueba los elementos correctos antes de enviar el resto. Si el resultado es desconocido y no se confirma un reintento seguro, verifica primero si la escritura se aplicó.
 
-:::note
-Consulta la [referencia OpenAPI](../tier0-openapi/) para obtener más información.
-:::
+</TabItem>
+<TabItem label="Enterprise">
+
+Este contrato procede de `dev3.0`. Comprueba la versión del contrato y las capacidades disponibles en tu instancia antes de llamar a un endpoint.
+
+### Comprobación de resultados
+
+- Las solicitudes habituales usan `POST` con JSON. Las URL y descargas de archivos y las suscripciones a Records usan `GET`; las suscripciones devuelven Server-Sent Events. Consulta el método y el esquema de cada endpoint.
+- La mayoría de las respuestas JSON incluyen `code`, `msg`, `requestId` y `data`. Las solicitudes Stream, las suscripciones y las descargas tienen formatos de respuesta propios.
+- Una clave API personal está limitada por su alcance y los permisos actuales de su propietario. Una clave de App también requiere las concesiones de la App. La presencia de un endpoint en el contrato no concede permiso para usarlo.
+
+### Reintentos de escritura
+
+- Si el endpoint lo permite, usa `dryRun`, `expectedRevision` e `idempotencyKey`. Una validación previa correcta no confirma una escritura; consulta el resultado de una solicitud asíncrona mediante su `jobId`.
+- Tras un tiempo de espera o un resultado incierto, comprueba el recurso o el trabajo antes de repetir una escritura. En lotes parcialmente confirmados, revisa cada elemento y reintenta solo los no confirmados.
+
+Consulta los [endpoints OpenAPI de Enterprise](../tier0-openapi/enterprise/) para ver rutas, parámetros, límites y esquemas de respuesta.
+
+</TabItem>
+</Tabs>

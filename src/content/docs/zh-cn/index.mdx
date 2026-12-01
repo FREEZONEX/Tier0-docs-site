@@ -4,6 +4,7 @@ description: 在 Tier0 Unified Namespace 上开始构建——把一段 prompt �
 tableOfContents: false
 prev: false
 next: false
+editions: [edge, cloud, enterprise]
 ---
 
 <section class="t0-banner t0-frame accent not-content">
@@ -12,7 +13,7 @@ next: false
 		<p class="t0-tag">用 Tier0 开始构建</p>
 		<h2>把这段话贴进你的 code agent</h2>
 		<p>通过 MCP 将 agent 连接到 Tier0。</p>
-		<pre class="t0-prompt" id="t0-agent-prompt">{`阅读 https://docs.tier0.app/using-tier0/operating-on-tier0-with-agents/，通过 MCP 连接 Tier0，并协助我操作 Tier0。`}</pre>
+		<pre class="t0-prompt" id="t0-agent-prompt">{`阅读 https://tier0.app/docs/using-tier0/operating-on-tier0-with-agents/，通过 MCP 连接 Tier0，并协助我操作 Tier0。`}</pre>
 		<button class="t0-copy" id="t0-copy-btn" type="button">
 			<svg class="t0-copy-icon t0-copy-icon--copy" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 				<rect x="5" y="5" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.25" />
@@ -27,11 +28,11 @@ next: false
 	<div class="t0-banner-side">
 		<div class="t0-side-group">
 			<p class="t0-side-label">通过 MCP 连接 Agent</p>
-			<a class="t0-side-link" href="/zh-cn/using-tier0/operating-on-tier0-with-agents/">MCP 接入指南</a>
+			<a class="t0-side-link" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "zh-cn/using-tier0/operating-on-tier0-with-agents/"}>MCP 接入指南</a>
 		</div>
 		<div class="t0-side-group">
 			<p class="t0-side-label">给 agent 的机器可读端点:</p>
-			<a class="t0-side-link" href="/llms.txt">/llms.txt</a>
+			<a class="t0-side-link" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "llms.txt"}>/llms.txt</a>
 		</div>
 	</div>
 </section>
@@ -41,7 +42,7 @@ document.getElementById('t0-copy-btn').addEventListener('click', function () {
 	var b = this;
 	var label = b.querySelector('.t0-copy-label');
 	var defaultLabel = label.textContent;
-	var text = document.getElementById('t0-agent-prompt').innerText;
+	var text = document.getElementById('t0-agent-prompt').innerText.replace('https://tier0.app/docs/', location.origin + '/docs/');
 	var done = function () {
 		b.classList.add('is-copied');
 		label.textContent = '已复制';
@@ -75,15 +76,15 @@ document.getElementById('t0-copy-btn').addEventListener('click', function () {
 </div>
 
 <section class="t0-grid not-content">
-	<a class="t0-cell" href="/zh-cn/best-practice/permissions/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "zh-cn/best-practice/permissions/"}>
 		<span class="t0-tag">权限</span>
 		<div class="t0-cell-body"><h3>RBAC 访问控制</h3><p>通过工作区席位和业务角色管理平台与应用访问。</p><span class="t0-more">阅读全文</span></div>
 	</a>
-	<a class="t0-cell" href="/zh-cn/best-practice/connecting-industrial-protocols/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "zh-cn/best-practice/connecting-industrial-protocols/"}>
 		<span class="t0-tag">数据</span>
 		<div class="t0-cell-body"><h3>连接数据源</h3><p>将工业设备、业务系统等数据连接到 UNS。</p><span class="t0-more">阅读全文</span></div>
 	</a>
-	<a class="t0-cell" href="/zh-cn/best-practice/security-and-resilience/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "zh-cn/best-practice/security-and-resilience/"}>
 		<span class="t0-tag">安全</span>
 		<div class="t0-cell-body">
 			<h3>安全与可靠性</h3>

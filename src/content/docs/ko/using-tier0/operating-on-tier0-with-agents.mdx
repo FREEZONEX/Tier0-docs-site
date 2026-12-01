@@ -21,7 +21,11 @@ MCP를 통해 AI Agent를 Tier0에 연결합니다. Agent는 부여된 권한 �
 ## Agent 연결하기
 
 :::tip[Agent에게 연결 요청하기]
-다음 프롬프트를 사용해 Agent에게 Tier0 MCP를 추가하도록 요청하세요.
+에디션을 선택한 다음 다음 프롬프트로 Agent에게 Tier0 MCP를 추가하도록 요청하세요. Enterprise에서는 `enterprise_address`를 현재 환경의 도메인으로 바꾸세요.
+
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
 ```
 Tier0 MCP를 추가해 주세요:
 서버 이름: tier0
@@ -29,13 +33,27 @@ Tier0 MCP를 추가해 주세요:
 전송 방식: Streamable HTTP
 인증: 브라우저에서 OAuth
 ```
+
+</TabItem>
+<TabItem label="Enterprise">
+
+```
+Tier0 MCP를 추가해 주세요:
+서버 이름: tier0
+서버 URL: https://enterprise_address/mcp
+전송 방식: Streamable HTTP
+인증: 브라우저에서 OAuth
+```
+
+</TabItem>
+</Tabs>
 :::
 
 :::note
 Codex를 예로 사용합니다.
 :::
 
-<Tabs syncKey="edition">
+<Tabs syncKey="mcp-setup-method">
   <TabItem label="수동 추가">
     1. **Settings** > **Plugin** > **MCP**에서 Tier0의 URL로 MCP 서버를 추가합니다.
     2. Tier0의 **Settings** > **API Keys** > **Personal Keys**에서 필요한 권한의 개인 API 키를 만듭니다.

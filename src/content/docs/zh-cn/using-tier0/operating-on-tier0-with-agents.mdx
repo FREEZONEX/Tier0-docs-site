@@ -21,7 +21,11 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 ## 连接及鉴权
 
 :::tip[让 Agent 帮你连接]
-使用以下提示词，让你的 Agent 添加 Tier0 MCP：
+选择对应版本，使用提示词让 Agent 添加 Tier0 MCP。使用 Enterprise 时，请将 `enterprise_address` 替换为当前环境的域名。
+
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
 ```
 请添加 Tier0 MCP：
 服务器名称：tier0
@@ -29,13 +33,27 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 传输方式：Streamable HTTP
 身份验证：在浏览器中通过 OAuth 完成
 ```
+
+</TabItem>
+<TabItem label="Enterprise">
+
+```
+请添加 Tier0 MCP：
+服务器名称：tier0
+服务器 URL：https://enterprise_address/mcp
+传输方式：Streamable HTTP
+身份验证：在浏览器中通过 OAuth 完成
+```
+
+</TabItem>
+</Tabs>
 :::
 
 :::note
 以下操作以 Codex 为例。
 :::
 
-<Tabs syncKey="edition">
+<Tabs syncKey="mcp-setup-method">
   <TabItem label="手动添加">
     1. 在 **设置** > **插件** > **MCP** 中添加 MCP 服务器，填写从 Tier0 获取的 URL。
     2. 在 Tier0 的 **设置** > **API Keys** > **Personal Keys** 中创建具有所需权限的个人 API Key。

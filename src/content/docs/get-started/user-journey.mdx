@@ -2,6 +2,7 @@
 title: User Journey
 description: The recommended way to get started with Tier0.
 lastUpdated: 2026-11-06
+editions: [edge, cloud, enterprise]
 ---
 
 <div class="t0-compact-mermaid" style="max-width: 550px; margin-inline: auto;">
@@ -24,15 +25,18 @@ flowchart TD
 
 <div class="t0-journey-table">
 
-| Action | Operator | Description |
-| --- | --- | --- |
-| Build App | You | Talk to the Agent to create a custom application. |
-| Create Namespace | Agent | Creates a Namespace and data models based on the App's business logic. |
-| Connect External Data (optional) | You | Provide information of existing business systems or devices for the agent to connect when necessary. |
-| Integrate Data | Agent | Maps, transforms, and integrates external data into the existing model for the App. |
+| Action | Operator | Edition | Description |
+| --- | --- | --- | --- |
+| Build App | You | Cloud | Talk to the Agent to create a custom application. |
+| Create Namespace | Agent | Cloud | Creates a Namespace and data models based on the App's business logic. |
+| Connect External Data (optional) | You | Cloud, Enterprise | Provide information of existing business systems or devices for the agent to connect when necessary. |
+| Integrate Data | Agent | Cloud, Enterprise | Maps, transforms, and integrates external data into the existing model for the App. |
 
 </div>
 
+:::note[Use Cloud generated applications on Enterprise]
+To make sure the applications generated on Cloud can use data on Enterprise smoothly, information of the data Table, such as name, field, is necessary for the agent during generation.
+:::
 
 ## Next
 

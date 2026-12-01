@@ -1,0 +1,13 @@
+---
+import ManualPdf from '../../../components/ManualPdf.astro';
+import { MANUAL_EDITIONS, MANUAL_LOCALES } from '../../../lib/manual-locales.js';
+
+export function getStaticPaths() {
+	return Object.keys(MANUAL_LOCALES)
+		.filter((locale) => locale !== 'en')
+		.flatMap((locale) => MANUAL_EDITIONS.map((edition) => ({ params: { locale, edition } })));
+}
+const { locale, edition } = Astro.params;
+---
+
+<ManualPdf locale={locale} edition={edition} />

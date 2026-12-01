@@ -4,19 +4,24 @@ import { resolve, join, normalize, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { updateManualTitle, rasterizeManualTitle } from '../src/lib/manual-pdf.js';
-import { MANUAL_LOCALES, manualText } from '../src/lib/manual-locales.js';
+import { MANUAL_LOCALES, MANUAL_EDITIONS, manualText } from '../src/lib/manual-locales.js';
 
 const root = process.cwd();
 const distDir = resolve(root, process.env.PDF_DIST_DIR || 'dist');
 const outputDir = resolve(root, 'dist');
 const localeIds = process.env.PDF_LOCALE ? [process.env.PDF_LOCALE] : Object.keys(MANUAL_LOCALES);
+const editionIds = process.env.PDF_EDITION ? [process.env.PDF_EDITION] : MANUAL_EDITIONS;
 for (const locale of localeIds) {
 	if (!Object.hasOwn(MANUAL_LOCALES, locale)) throw new Error(`Unsupported PDF locale: ${locale}`);
 }
-if (process.env.PDF_OUTPUT_PATH && localeIds.length !== 1) throw new Error('Set PDF_LOCALE when specifying PDF_OUTPUT_PATH.');
-const port = Number(process.env.PDF_PREVIEW_PORT || 4329);
+for (const edition of editionIds) {
+	if (!MANUAL_EDITIONS.includes(edition)) throw new Error(`Unsupported PDF edition: ${edition}`);
+}
+if (process.env.PDF_OUTPUT_PATH && (localeIds.length !== 1 || editionIds.length !== 1)) throw new Error('Set PDF_LOCALE and PDF_EDITION when specifying PDF_OUTPUT_PATH.');
+const port = Number(process.env.PDF_PREVIEW_PORT ?? 4329);
 const host = '127.0.0.1';
-const baseUrl = `http://${host}:${port}`;
+const docsBase = '/' + (process.env.BASE_PATH ?? '/docs').replace(/^\/+|\/+$/g, '');
+let baseUrl;
 
 const MIME_TYPES = {
 	'.css': 'text/css; charset=utf-8',
@@ -33,7 +38,7 @@ const MIME_TYPES = {
 	'.pdf': 'application/pdf',
 };
 
-if (!existsSync(distDir)) {
+if (!process.env.PDF_BASE_URL && !existsSync(distDir)) {
 	console.error('dist/ was not found. Run `npm run build` before exporting the PDF.');
 	process.exit(1);
 }
@@ -41,7 +46,8 @@ if (!existsSync(distDir)) {
 mkdirSync(outputDir, { recursive: true });
 
 function resolveDistPath(requestUrl) {
-	const urlPath = decodeURIComponent(new URL(requestUrl, `http://${host}:${port}`).pathname);
+	const requestPath = decodeURIComponent(new URL(requestUrl, `http://${host}:${port}`).pathname);
+	const urlPath = requestPath === docsBase ? '/' : requestPath.startsWith(docsBase + '/') ? requestPath.slice(docsBase.length) : requestPath;
 	let filePath = normalize(join(distDir, urlPath));
 
 	if (!filePath.startsWith(distDir)) return null;
@@ -72,7 +78,10 @@ const server = createServer((request, response) => {
 function listen() {
 	return new Promise((resolveListen, rejectListen) => {
 		server.once('error', rejectListen);
-		server.listen(port, host, () => resolveListen());
+		server.listen(port, host, () => {
+			baseUrl = `http://${host}:${server.address().port}`;
+			resolveListen();
+		});
 	});
 }
 
@@ -103,20 +112,86 @@ async function launchBrowser() {
 
 let browser;
 try {
-	await listen();
+	if (process.env.PDF_BASE_URL) baseUrl = process.env.PDF_BASE_URL.replace(/\/$/, '');
+	else await listen();
 	browser = await launchBrowser();
-	for (const locale of localeIds) {
+	for (const locale of localeIds) for (const edition of editionIds) {
 		const language = MANUAL_LOCALES[locale];
-		const outputPath = resolve(root, process.env.PDF_OUTPUT_PATH || (locale === 'en' ? 'dist/tier0-docs.pdf' : `dist/tier0-docs-${locale}.pdf`));
-		const downloadName = `tier0-manual-${locale}.pdf`;
+		const outputPath = resolve(root, process.env.PDF_OUTPUT_PATH || `dist/tier0-docs-${locale}-${edition}.pdf`);
+		const downloadName = `tier0-manual-${locale}-${edition}.pdf`;
 		const downloadPath = resolve(root, 'public/downloads', downloadName);
-		const url = `${baseUrl}/${locale === 'en' ? '' : `${locale}/`}pdf/`;
-		console.log(`Rendering PDF (${locale}) from ${url}`);
+		const url = `${baseUrl}${docsBase}/${locale === 'en' ? '' : `${locale}/`}pdf/${edition}/`;
+		console.log(`Rendering PDF (${locale}, ${edition}) from ${url}`);
 		const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } });
+		if (process.env.PDF_BASE_URL) {
+			await page.route(url, (route) => route.continue({ headers: { ...route.request().headers(), accept: '*/*' } }));
+		}
 		// The static export includes third-party assets that may keep an HTTP connection open.
 		// Wait explicitly for diagrams, images, and fonts instead of network-idle.
 		const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
 		if (!response?.ok()) throw new Error(`PDF source failed: ${url}: ${response?.status()}`);
+		const editionTabs = await page.evaluate(({ edition, localeLabels, englishLabels }) => {
+			const labelToEdition = new Map([
+				...Object.entries(englishLabels).map(([key, label]) => [label, key]),
+				...Object.entries(localeLabels).map(([key, label]) => [label, key]),
+			]);
+			let filtered = 0;
+			for (const group of document.querySelectorAll('starlight-tabs[data-sync-key="edition"]')) {
+				const tabs = Array.from(group.querySelectorAll(':scope > .tablist-wrapper [role="tab"]'));
+				const panels = Array.from(group.querySelectorAll(':scope > [role="tabpanel"]'));
+				if (tabs.length !== panels.length) throw new Error('Edition tab and panel counts do not match.');
+				const choices = tabs.map((tab) => {
+					const label = tab.textContent?.trim() ?? '';
+					const value = labelToEdition.get(label);
+					if (!value) throw new Error(`Unknown edition tab label: ${label}`);
+					return { label, value };
+				});
+				const index = choices.findIndex((choice) => choice.value === edition);
+				if (index < 0) {
+					const prompt = group.closest('article[data-route="using-tier0/operating-on-tier0-with-agents"] .starlight-aside');
+					if (edition !== 'edge' || !prompt) throw new Error(`No ${edition} tab in an included document.`);
+					prompt.remove();
+					continue;
+				}
+				for (const [panelIndex, panel] of panels.entries()) {
+					if (panelIndex !== index) panel.remove();
+				}
+				panels[index].removeAttribute('hidden');
+				panels[index].removeAttribute('aria-labelledby');
+				panels[index].dataset.pdfTabLabel = choices[index].label;
+				group.querySelector(':scope > .tablist-wrapper')?.remove();
+				filtered += 1;
+			}
+			return filtered;
+		}, { edition, localeLabels: language.editionTabs, englishLabels: MANUAL_LOCALES.en.editionTabs });
+		console.log(`Selected ${edition} in ${editionTabs} edition tab groups.`);
+		const excludedEditionBlocks = await page.evaluate((selectedEdition) => {
+			let removed = 0;
+			for (const block of document.querySelectorAll('[data-pdf-edition]')) {
+				if (block.getAttribute('data-pdf-edition') === selectedEdition) continue;
+				block.remove();
+				removed += 1;
+			}
+			return removed;
+		}, edition);
+		console.log(`Excluded ${excludedEditionBlocks} other-edition blocks.`);
+		const journeyRows = await page.evaluate((selectedEdition) => {
+			if (selectedEdition === 'edge') return 0;
+			let removed = 0;
+			for (const row of document.querySelectorAll('article[data-route="get-started/user-journey"] .t0-journey-table tbody tr')) {
+				const editionCell = row.querySelector('td:nth-child(3)');
+				if (!editionCell) throw new Error('User journey row is missing its edition cell.');
+				const editions = editionCell.textContent?.toLowerCase() ?? '';
+				if (!editions.includes(selectedEdition)) {
+					row.remove();
+					removed += 1;
+				} else {
+					editionCell.textContent = selectedEdition === 'cloud' ? 'Cloud' : 'Enterprise';
+				}
+			}
+			return removed;
+		}, edition);
+		console.log(`Excluded ${journeyRows} other-edition user journey rows.`);
 		await page.evaluate(() => document.fonts.ready);
 		try {
 			await page.waitForFunction(
@@ -140,7 +215,27 @@ try {
 			return images.filter((image) => !image.naturalWidth).map((image) => image.src);
 		});
 		if (missingImages.length) throw new Error(`Missing PDF images (${locale}): ${missingImages.join(', ')}`);
-		await page.evaluate(({ locale, tabLabel }) => {
+		// Chromium's PDF SVG renderer can turn Mermaid marker arrowheads into large
+		// black polygons. Capture the browser-rendered diagram before printing.
+		const diagrams = page.locator('pre.mermaid:has(svg)');
+		const diagramCount = await diagrams.count();
+		for (let index = 0; index < diagramCount; index += 1) {
+			const diagram = diagrams.first();
+			const png = await diagram.screenshot({ animations: 'disabled' });
+			await diagram.evaluate((element, dataUrl) => {
+				const bounds = element.getBoundingClientRect();
+				const image = document.createElement('img');
+				image.src = dataUrl;
+				image.alt = element.getAttribute('aria-label') || 'Diagram';
+				image.className = 'pdf-mermaid-image';
+				image.style.width = `${bounds.width}px`;
+				image.style.maxWidth = '100%';
+				image.style.height = 'auto';
+				element.replaceWith(image);
+			}, `data:image/png;base64,${png.toString('base64')}`);
+		}
+		console.log(`Captured ${diagramCount} Mermaid diagrams for PDF.`);
+		await page.evaluate(({ locale, edition, tabLabel, siteUrl, basePath }) => {
 			const routeToAnchor = new Map();
 			const anchorToRoute = new Map();
 			for (const article of document.querySelectorAll('article[data-route]')) {
@@ -160,13 +255,16 @@ try {
 					}
 				}
 			}
-			routeToAnchor.set('reference/tier0-openapi', 'api-reference-appendix');
-			routeToAnchor.set(`${locale}/reference/tier0-openapi`, 'api-reference-appendix');
-			const normalizePath = (path) => path.replace(/^\/+|\/+$/g, '').replace(/\/index$/, '');
+			if (edition !== 'edge') {
+				const apiRoute = edition === 'enterprise' ? 'reference/tier0-openapi/enterprise' : 'reference/tier0-openapi';
+				routeToAnchor.set(apiRoute, 'api-reference-appendix');
+				routeToAnchor.set(`${locale}/${apiRoute}`, 'api-reference-appendix');
+			}
+			const normalizePath = (path) => path.replace(new RegExp('^' + basePath + '(?=/|$)'), '').replace(/^\/+|\/+$/g, '').replace(/\/index$/, '');
 
 			for (const panel of document.querySelectorAll('[role="tabpanel"]')) {
 				const labelId = panel.getAttribute('aria-labelledby');
-				const label = labelId ? document.getElementById(labelId)?.textContent?.trim() : '';
+				const label = panel.dataset.pdfTabLabel ?? (labelId ? document.getElementById(labelId)?.textContent?.trim() : '');
 				panel.removeAttribute('hidden');
 				if (!panel.querySelector(':scope > .pdf-tab-label')) {
 					const labelElement = document.createElement('div');
@@ -227,7 +325,7 @@ try {
 				const targetRoute = normalizePath(resolved.pathname);
 				const targetAnchor = routeToAnchor.get(targetRoute);
 				if (!targetAnchor) {
-					link.setAttribute('href', `https://docs.tier0.app${resolved.pathname}${resolved.search}${resolved.hash}`);
+					link.setAttribute('href', `${siteUrl}${basePath}${resolved.pathname.replace(new RegExp('^' + basePath + '(?=/|$)'), '')}${resolved.search}${resolved.hash}`);
 					continue;
 				}
 
@@ -240,8 +338,8 @@ try {
 					link.setAttribute('href', `#${targetAnchor}`);
 				}
 			}
-		}, { locale, tabLabel: manualText(locale, 'Tab') });
-		console.log(`Printing PDF (${locale})`);
+		}, { locale, edition, tabLabel: manualText(locale, 'Tab'), siteUrl: (process.env.SITE_URL ?? 'https://tier0.app').replace(/\/$/, ''), basePath: docsBase });
+		console.log(`Printing PDF (${locale}, ${edition})`);
 		await page.emulateMedia({ media: 'print' });
 		await page.pdf({
 			path: outputPath,
@@ -279,21 +377,28 @@ try {
 		lastPage.drawImage(logo, { x: 46, y: 104, width: 170, height: 42 });
 		const urlFont = await document.embedFont('Helvetica');
 		lastPage.drawText('tier0.app', { x: 46, y: 78, size: 15, font: urlFont, color: rgb(0.09, 0.09, 0.09) });
-		const titled = await updateManualTitle(await document.save(), language.technicalTitle, { locale, rasterizeTitle: (title) => page.evaluate(rasterizeManualTitle, title) });
+		const titled = await updateManualTitle(await document.save(), process.env.PDF_TITLE || language.technicalTitle, { locale, rasterizeTitle: (title) => page.evaluate(rasterizeManualTitle, title) });
 		writeFileSync(outputPath, titled);
-		mkdirSync(resolve(root, 'public/downloads'), { recursive: true });
-		copyFileSync(outputPath, downloadPath);
-		const builtDownloadDir = resolve(distDir, 'downloads');
-		mkdirSync(builtDownloadDir, { recursive: true });
-		if (resolve(builtDownloadDir, downloadName) !== outputPath) copyFileSync(outputPath, resolve(builtDownloadDir, downloadName));
-		if (locale === 'en') {
-			copyFileSync(outputPath, resolve(root, 'public/downloads/tier0-manual.pdf'));
-			copyFileSync(outputPath, resolve(builtDownloadDir, 'tier0-manual.pdf'));
+		if (process.env.PDF_NO_COPY !== '1') {
+			mkdirSync(resolve(root, 'public/downloads'), { recursive: true });
+			copyFileSync(outputPath, downloadPath);
+			const builtDownloadDir = resolve(distDir, 'downloads');
+			mkdirSync(builtDownloadDir, { recursive: true });
+			if (resolve(builtDownloadDir, downloadName) !== outputPath) copyFileSync(outputPath, resolve(builtDownloadDir, downloadName));
+			if (edition === 'cloud') {
+				const legacyName = `tier0-manual-${locale}.pdf`;
+				copyFileSync(outputPath, resolve(root, 'public/downloads', legacyName));
+				copyFileSync(outputPath, resolve(builtDownloadDir, legacyName));
+				if (locale === 'en') {
+					copyFileSync(outputPath, resolve(root, 'public/downloads/tier0-manual.pdf'));
+					copyFileSync(outputPath, resolve(builtDownloadDir, 'tier0-manual.pdf'));
+				}
+			}
 		}
-		console.log(`PDF exported (${locale}) to ${outputPath}`);
+		console.log(`PDF exported (${locale}, ${edition}) to ${outputPath}`);
 		await page.close();
 	}
 } finally {
 	if (browser) await browser.close();
-	await closeServer();
+	if (!process.env.PDF_BASE_URL) await closeServer();
 }

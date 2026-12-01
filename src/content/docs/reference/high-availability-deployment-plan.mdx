@@ -6,6 +6,7 @@ sidebar:
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
+editions: [enterprise]
 ---
 
 ## Plan Objective
@@ -27,7 +28,7 @@ This plan applies only to Fleet Center. Branch Enterprise nodes are still instal
 
 ## Overall Topology
 
-<img class="t0-topology" src="/images/enterprise-ha-overview.en.svg" alt="Tier0 Enterprise overall topology" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-overview.en.svg"} alt="Tier0 Enterprise overall topology" />
 
 The core request path is:
 
@@ -64,7 +65,7 @@ Before implementation, confirm the business NIC name, IPv4 prefix, gateway, DNS,
 
 ## Six-Machine Responsibilities
 
-<img class="t0-topology" src="/images/enterprise-ha-six-node.en.svg" alt="Tier0 Enterprise six-machine active-standby architecture" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-six-node.en.svg"} alt="Tier0 Enterprise six-machine active-standby architecture" />
 
 | Machine | Default deployed components | Key responsibility |
 | --- | --- | --- |

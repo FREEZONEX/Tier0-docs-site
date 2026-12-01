@@ -21,7 +21,11 @@ Conecta tu Agent de IA a Tier0 mediante MCP. El Agent puede buscar y usar las AP
 ## Conectar el Agent
 
 :::tip[Pide a tu Agent que se conecte]
-Usa el siguiente prompt para que tu Agent añada Tier0 MCP:
+Elige la edición y usa el siguiente prompt para que tu Agent añada Tier0 MCP. En Enterprise, sustituye `enterprise_address` por el dominio del entorno actual.
+
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
 ```
 Añade Tier0 MCP:
 Nombre del servidor: tier0
@@ -29,13 +33,27 @@ URL del servidor: https://dev.mcp.tier0.cn/mcp
 Transporte: Streamable HTTP
 Autenticación: OAuth en el navegador
 ```
+
+</TabItem>
+<TabItem label="Enterprise">
+
+```
+Añade Tier0 MCP:
+Nombre del servidor: tier0
+URL del servidor: https://enterprise_address/mcp
+Transporte: Streamable HTTP
+Autenticación: OAuth en el navegador
+```
+
+</TabItem>
+</Tabs>
 :::
 
 :::note
 Se usa Codex como ejemplo.
 :::
 
-<Tabs syncKey="edition">
+<Tabs syncKey="mcp-setup-method">
   <TabItem label="Añadir manualmente">
     1. En **Settings** > **Plugin** > **MCP**, añade un servidor MCP con la URL obtenida en Tier0.
     2. En Tier0, crea una clave API personal con los permisos necesarios en **Settings** > **API Keys** > **Personal Keys**.

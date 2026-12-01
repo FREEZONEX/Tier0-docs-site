@@ -1,14 +1,12 @@
 ---
 title: User Management
-description: Tier0 uses membership, licenses, and custom user accounts to let customers manage platform access and user permissions.
+description: Manage platform access and user permissions in Tier0.
 editions: [cloud, enterprise]
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Tier0 manages user permissions and access differently across editions.
-- Cloud uses Workspace member invitations to manage who can access a Workspace.
-- Enterprise admin assigns user accounts and roles to determine correspondingly accessible functions.
+Use the edition tab to find the applicable user management steps.
 
 ## Access Control
 <Tabs syncKey="edition">
@@ -38,6 +36,7 @@ After registering an account, you can also apply for a new Workspace.
 
     - **Admin**: Can access all functional modules.
     - **Operator**: Can only access the **Launchpad** where all accessible applications are listed.
+    - **Custom Role**: Custom permission scope.
 
 :::note
 Sign in with the account created by the admin and use functions within the permissions of the assigned role.

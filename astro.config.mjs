@@ -5,6 +5,7 @@ import starlightDocSearch from '@astrojs/starlight-docsearch';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import mermaid from 'astro-mermaid';
 import mermaidEdgeLabels from './src/integrations/mermaid-edge-labels.mjs';
+import { sendManual } from './scripts/serve-docs.mjs';
 import {
 	llmsTxtCharsetIntegration,
 	llmsTxtCharsetVitePlugin,
@@ -41,7 +42,9 @@ const legacySlugRedirects = Object.fromEntries(
 // https://astro.build/config
 export default defineConfig({
 	// Update if the docs are served elsewhere. Required by starlight-llms-txt.
-	site: 'https://docs.tier0.app',
+	site: process.env.SITE_URL ?? 'https://tier0.app',
+	base: process.env.BASE_PATH ?? '/docs',
+	outDir: process.env.DOCS_OUT_DIR ?? './dist',
 	redirects: {
 		...legacySlugRedirects,
 		// The page used to be called "Visualizing Data" but actually covers
@@ -52,7 +55,17 @@ export default defineConfig({
 		'/using-tier0/visualizing-data/': '/using-tier0/building-digital-twins/',
 	},
 	vite: {
-		plugins: [llmsTxtCharsetVitePlugin()],
+		plugins: [llmsTxtCharsetVitePlugin(), {
+			name: 'tier0-manual-pdf-dev',
+			configureServer(server) {
+				server.middlewares.use('/api/manual.pdf', (request, response) => {
+					const address = server.httpServer?.address();
+					const port = address && typeof address !== 'string' ? address.port : 4321;
+					const url = new URL(request.url ?? '/', `http://localhost:${port}`);
+					void sendManual(response, url, { baseUrl: `http://localhost:${port}` });
+				});
+			},
+		}],
 		server: {
 			proxy: {
 				'/docsbot-chat': {
@@ -174,6 +187,11 @@ export default defineConfig({
 							slug: 'using-tier0/preparing-data-foundation',
 						},
 						{
+							label: 'Using Apps Locally',
+							translations: { 'zh-CN': '在本地使用应用', ja: 'アプリをローカルで使用する', es: 'Usar apps localmente', ko: '로컬에서 앱 사용하기' },
+							slug: 'using-tier0/using-apps-locally',
+						},
+						{
 							label: 'Building Digital Twins',
 							translations: { 'zh-CN': '构建数字孪生', ja: 'デジタルツインの構築', es: 'Construir gemelos digitales', ko: '디지털 트윈 구축하기' },
 							slug: 'using-tier0/building-digital-twins',
@@ -204,6 +222,11 @@ export default defineConfig({
 							label: 'RBAC Access Control',
 							translations: { 'zh-CN': 'RBAC 访问控制', ja: 'RBAC アクセス制御', es: 'Control de acceso RBAC', ko: 'RBAC 접근 제어' },
 							slug: 'best-practice/permissions',
+						},
+						{
+							label: 'User Management',
+							translations: { 'zh-CN': '用户管理', ja: 'ユーザー管理', es: 'Gestión de usuarios', ko: '사용자 관리' },
+							slug: 'reference/user-management',
 						},
 						{
 							label: 'Connecting Data Sources',
@@ -238,13 +261,8 @@ export default defineConfig({
 							slug: 'reference/embedded-builder-skills',
 						},
 						{
-							label: 'User Management',
-							translations: { 'zh-CN': '用户管理', ja: 'ユーザー管理', es: 'Gestión de usuarios', ko: '사용자 관리' },
-							slug: 'reference/user-management',
-						},
-						{
 							label: 'Tier0 Cloud Network and Data Security Overview',
-							translations: { 'zh-CN': 'Tier0 云服务版网络与数据安全说明', ja: 'Tier0 Cloud のネットワークとデータのセキュリティに関する説明', es: 'Seguridad de red y datos de Tier0 Cloud', ko: 'Tier0 Cloud 네트워크 및 데이터 보안 안내' },
+							translations: { 'zh-CN': 'Tier0 Cloud 网络与数据安全说明', ja: 'Tier0 Cloud のネットワークとデータのセキュリティに関する説明', es: 'Seguridad de red y datos de Tier0 Cloud', ko: 'Tier0 Cloud 네트워크 및 데이터 보안 안내' },
 							slug: 'reference/tier0-cloud-security-overview',
 						},
 						{

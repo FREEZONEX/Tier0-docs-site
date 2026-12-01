@@ -8,7 +8,7 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import DocChatBot from './DocChatBot.astro';
-import { MANUAL_LOCALES, MANUAL_DOCUMENTS } from '../lib/manual-locales.js';
+import { MANUAL_LOCALES, MANUAL_DOCUMENTS, MANUAL_EDITIONS } from '../lib/manual-locales.js';
 
 /**
  * Render the `Search` component if Pagefind is enabled or the default search component has been overridden.
@@ -25,9 +25,12 @@ const docs = await getCollection('docs');
 const docsById = new Map(docs.map((entry) => [entry.id, entry]));
 const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key) => [
 	key,
-	key === 'en' ? [] : MANUAL_DOCUMENTS
-		.filter(({ slug }) => !docsById.has(`${key}/${slug}`))
-		.map(({ slug }) => docsById.get(slug)?.data.title ?? slug),
+	Object.fromEntries(MANUAL_EDITIONS.map((edition) => [
+		edition,
+		key === 'en' ? [] : MANUAL_DOCUMENTS
+			.filter(({ slug }) => docsById.get(slug)?.data.editions.includes(edition) && !docsById.has(`${key}/${slug}`))
+			.map(({ slug }) => docsById.get(slug)?.data.title ?? slug),
+	])),
 ]));
 ---
 
@@ -90,7 +93,7 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 	</div>
 </div>
 <DocChatBot />
-<dialog class="t0-pdf-dialog" data-pdf-dialog aria-labelledby="t0-pdf-dialog-title" data-failed={labels.failed} data-required={labels.required} data-fallback={labels.fallback}>
+<dialog class="t0-pdf-dialog" data-pdf-dialog aria-labelledby="t0-pdf-dialog-title" data-failed={labels.failed} data-required={labels.required} data-fallback={labels.fallback} data-missing-chapters={JSON.stringify(missingChapters)}>
 	<form method="dialog" class="t0-pdf-dialog-inner" data-pdf-form>
 		<div class="t0-pdf-dialog-heading">
 			<div class="t0-pdf-dialog-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5" /></svg></div>
@@ -100,7 +103,11 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 		<div class="t0-pdf-fields">
 		<label for="t0-pdf-language">{labels.language}</label>
 		<select id="t0-pdf-language" data-pdf-language>
-			{Object.entries(MANUAL_LOCALES).map(([key, value]) => <option value={key} selected={key === initialLocale} data-missing-chapters={missingChapters[key].join('; ')}>{value.name}</option>)}
+			{Object.entries(MANUAL_LOCALES).map(([key, value]) => <option value={key} selected={key === initialLocale}>{value.name}</option>)}
+		</select>
+		<label for="t0-pdf-edition">{labels.edition}</label>
+		<select id="t0-pdf-edition" data-pdf-edition>
+			{MANUAL_EDITIONS.map((edition) => <option value={edition}>{language.editionTabs[edition]}</option>)}
 		</select>
 		<label for="t0-pdf-title-choice">{labels.label}</label>
 		<select id="t0-pdf-title-choice" data-pdf-choice>
@@ -109,7 +116,7 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 			<option value="custom">{labels.custom}</option>
 		</select>
 		<input type="text" data-pdf-custom aria-label={labels.label} placeholder={labels.placeholder} maxlength="120" hidden />
-		<p class="t0-pdf-help" data-pdf-fallback hidden={missingChapters[initialLocale].length === 0}>{labels.fallback} {missingChapters[initialLocale].join('; ')}</p>
+		<p class="t0-pdf-help" data-pdf-fallback hidden={missingChapters[initialLocale].cloud.length === 0}>{labels.fallback} {missingChapters[initialLocale].cloud.join('; ')}</p>
 		<p class="t0-pdf-error" data-pdf-error role="alert" hidden></p>
 		</div>
 		<div class="t0-pdf-actions">
@@ -127,25 +134,30 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 		const form = document.querySelector<HTMLFormElement>('[data-pdf-form]');
 		const choice = document.querySelector<HTMLSelectElement>('[data-pdf-choice]');
 		const pdfLanguage = document.querySelector<HTMLSelectElement>('[data-pdf-language]');
+		const pdfEdition = document.querySelector<HTMLSelectElement>('[data-pdf-edition]');
 		const custom = document.querySelector<HTMLInputElement>('[data-pdf-custom]');
 		const cancel = document.querySelector<HTMLButtonElement>('[data-pdf-cancel]');
 		const download = document.querySelector<HTMLButtonElement>('[data-pdf-download]');
 		const error = document.querySelector<HTMLElement>('[data-pdf-error]');
 		const fallback = document.querySelector<HTMLElement>('[data-pdf-fallback]');
-		if (!dialog || !openButtons.length || !form || !choice || !pdfLanguage || !custom || !cancel || !download || !error || !fallback) return;
+		if (!dialog || !openButtons.length || !form || !choice || !pdfLanguage || !pdfEdition || !custom || !cancel || !download || !error || !fallback) return;
+		const missingChapters = JSON.parse(dialog.dataset.missingChapters ?? '{}') as Record<string, Record<string, string[]>>;
 		if (dialog.dataset.initialized) return;
 		dialog.dataset.initialized = 'true';
 		let activeRequest: AbortController | undefined;
 		dialog.addEventListener('close', () => activeRequest?.abort());
 		custom.addEventListener('input', () => custom.setCustomValidity(''));
-		pdfLanguage.addEventListener('change', () => {
+		const updateSelection = () => {
 			const selected = MANUAL_LOCALES[pdfLanguage.value as keyof typeof MANUAL_LOCALES];
 			choice.options[0].textContent = selected.userTitle;
 			choice.options[1].textContent = selected.technicalTitle;
-			const missing = pdfLanguage.selectedOptions[0].dataset.missingChapters ?? '';
+			for (const option of pdfEdition.options) option.textContent = selected.editionTabs[option.value as keyof typeof selected.editionTabs];
+			const missing = missingChapters[pdfLanguage.value]?.[pdfEdition.value]?.join('; ') ?? '';
 			fallback.hidden = missing.length === 0;
 			fallback.textContent = missing ? `${dialog.dataset.fallback} ${missing}` : '';
-		});
+		};
+		pdfLanguage.addEventListener('change', updateSelection);
+		pdfEdition.addEventListener('change', updateSelection);
 		openButtons.forEach((button) => button.addEventListener('click', () => dialog.showModal()));
 		dialog.querySelector('[data-pdf-close]')?.addEventListener('click', () => dialog.close());
 		dialog.addEventListener('click', (event) => { if (event.target === dialog) { const bounds = dialog.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close(); } });
@@ -160,6 +172,7 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 			event.preventDefault();
 			error.hidden = true;
 			const selectedLocale = pdfLanguage.value as keyof typeof MANUAL_LOCALES;
+			const selectedEdition = pdfEdition.value;
 			const selected = MANUAL_LOCALES[selectedLocale];
 			const rawTitle = choice.value === 'user' ? selected.userTitle : choice.value === 'technical' ? selected.technicalTitle : custom.value;
 			const title = rawTitle.trim().replace(/\s+/g, ' ');
@@ -170,20 +183,20 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 			}
 			activeRequest = new AbortController();
 			download.disabled = true;
-			pdfLanguage.disabled = choice.disabled = custom.disabled = true;
+			pdfLanguage.disabled = pdfEdition.disabled = choice.disabled = custom.disabled = true;
 			form.setAttribute('aria-busy', 'true');
 			const previousLabel = download.textContent ?? '';
 			download.textContent = download.dataset.preparing ?? previousLabel;
 			try {
-				const { updateManualTitle, rasterizeManualTitle } = await import('../lib/manual-pdf.js');
-				const response = await fetch(`/downloads/tier0-manual-${selectedLocale}.pdf`, { signal: activeRequest.signal });
+				const params = new URLSearchParams({ locale: selectedLocale, edition: selectedEdition, title });
+				const response = await fetch(`/api/manual.pdf?${params}`, { signal: activeRequest.signal });
 				if (!response.ok) throw new Error(`PDF download failed (${response.status}).`);
-				const bytes = await updateManualTitle(await response.arrayBuffer(), title, { rasterizeTitle: rasterizeManualTitle, locale: selectedLocale });
+				const bytes = await response.blob();
 				if (activeRequest.signal.aborted) return;
-				const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+				const url = URL.createObjectURL(bytes);
 				const link = document.createElement('a');
 				link.href = url;
-				link.download = `${title.replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-') || 'Tier0-Manual'}-${selectedLocale}.pdf`;
+				link.download = `${title.replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-') || 'Tier0-Manual'}-${selectedLocale}-${selectedEdition}.pdf`;
 				link.click();
 				setTimeout(() => URL.revokeObjectURL(url), 60_000);
 				dialog.close();
@@ -193,7 +206,7 @@ const missingChapters = Object.fromEntries(Object.keys(MANUAL_LOCALES).map((key)
 				error.hidden = false;
 			} finally {
 				download.disabled = false;
-				pdfLanguage.disabled = choice.disabled = custom.disabled = false;
+				pdfLanguage.disabled = pdfEdition.disabled = choice.disabled = custom.disabled = false;
 				form.removeAttribute('aria-busy');
 				activeRequest = undefined;
 				download.textContent = previousLabel;

@@ -1,14 +1,12 @@
 ---
 title: 用户管理
-description: Tier0 通过成员资格、License 和自定义用户账号，由购买方管理平台使用资格与访问权限。
+description: 管理 Tier0 的平台访问和用户权限。
 editions: [cloud, enterprise]
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Tier0 用户权限管理和访问控制依据不同版本通过不同方式实现。
-- 云服务版通过 工作空间 成员邀请管理使用资格；
-- 企业版由管理员分配用户账号和角色，控制用户可访问的功能模块。
+请选择对应的版本标签，查看适用的用户管理步骤。
 
 ## 访问控制
 
@@ -31,7 +29,7 @@ Tier0 用户权限管理和访问控制依据不同版本通过不同方式实�
 :::
 
 </TabItem>
-<TabItem label="企业版">
+<TabItem label="Enterprise">
 
 - 管理员使用默认账号首次登录后，修改密码，并在设置中添加用户账号、配置角色。
 - 企业通过分配账号决定谁可以使用平台，通过角色决定用户可访问的功能范围：
@@ -57,7 +55,7 @@ Tier0 用户权限管理和访问控制依据不同版本通过不同方式实�
 | 删除账号 | 所有成员 | <ul><li>创建者必须先删除或转移 工作空间。</li><li>成员账号会立刻退出所有 工作空间。</li><li>账号数据立即清除且无法恢复。</li></ul> |
 
 </TabItem>
-<TabItem label="企业版">
+<TabItem label="Enterprise">
 
 - Admin 可以重置密码、编辑用户角色、禁用账号、删除账号。
 - 初始默认账号角色不可编辑，且不能被禁用或删除。
@@ -73,7 +71,7 @@ Tier0 用户权限管理和访问控制依据不同版本通过不同方式实�
 - 免费试用期结束后，立刻清除所有数据且无法恢复。
 
 </TabItem>
-<TabItem label="企业版">
+<TabItem label="Enterprise">
 
 
 

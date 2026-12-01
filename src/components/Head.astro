@@ -4,21 +4,25 @@ import Default from '@astrojs/starlight/components/Head.astro';
 
 <Default {...Astro.props} />
 <meta name="algolia-site-verification" content="958EE07D47EDCCC6" />
-<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+<link rel="alternate" type="text/plain" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}llms.txt`} title="llms.txt" />
 <!-- Google tag (gtag.js) -->
-<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-8CGBWXXKGJ"></script>
 <script is:inline>
-	window.dataLayer = window.dataLayer || [];
-	function gtag(){dataLayer.push(arguments);}
-	gtag('js', new Date());
-
-	gtag('config', 'G-8CGBWXXKGJ');
+	if (location.hostname !== 'tier0.cn') {
+		var analyticsScript = document.createElement('script');
+		analyticsScript.async = true;
+		analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-8CGBWXXKGJ';
+		document.head.appendChild(analyticsScript);
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', 'G-8CGBWXXKGJ');
+	}
 </script>
 {/* Apply sidebar collapse before paint to avoid layout flash. */}
 <script is:inline>
 	(function () {
 		try {
-			var isHomePage = /^\/(?:zh-cn|ja|es|ko)?\/?$/.test(location.pathname);
+			var isHomePage = /^(?:\/docs)?\/(?:zh-cn|ja|es|ko)?\/?$/.test(location.pathname);
 			if (isHomePage) {
 				localStorage.setItem('t0-sidebar-collapsed', '0');
 				document.documentElement.classList.remove('t0-sidebar-collapsed');

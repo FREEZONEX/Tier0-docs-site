@@ -6,6 +6,7 @@ sidebar:
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
+editions: [enterprise]
 ---
 
 ## 계획 목표
@@ -27,7 +28,7 @@ tableOfContents:
 
 ## 전체 토폴로지
 
-<img class="t0-topology" src="/images/enterprise-ha-overview.ko.svg" alt="Tier0 Enterprise 전체 토폴로지" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-overview.ko.svg"} alt="Tier0 Enterprise 전체 토폴로지" />
 
 핵심 요청 경로는 다음과 같습니다.
 
@@ -64,7 +65,7 @@ tableOfContents:
 
 ## 6대 머신 책임
 
-<img class="t0-topology" src="/images/enterprise-ha-six-node.ko.svg" alt="Tier0 Enterprise 6대 Active/Standby 아키텍처" />
+<img class="t0-topology" src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "images/enterprise-ha-six-node.ko.svg"} alt="Tier0 Enterprise 6대 Active/Standby 아키텍처" />
 
 | 머신 | 기본 배포 컴포넌트 | 핵심 책임 |
 | --- | --- | --- |

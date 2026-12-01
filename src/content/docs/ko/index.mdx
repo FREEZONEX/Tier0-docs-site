@@ -4,6 +4,7 @@ description: Tier0 Unified Namespace에서 구축을 시작하세요. 코드 age
 tableOfContents: false
 prev: false
 next: false
+editions: [edge, cloud, enterprise]
 ---
 
 <section class="t0-banner t0-frame accent not-content">
@@ -12,7 +13,7 @@ next: false
 		<p class="t0-tag">Tier0로 구축 시작</p>
 		<h2>이 내용을 코드 agent에 붙여넣기</h2>
 		<p>MCP로 agent를 Tier0에 연결하세요.</p>
-		<pre class="t0-prompt" id="t0-agent-prompt">{`https://docs.tier0.app/using-tier0/operating-on-tier0-with-agents/ 를 읽고 MCP로 Tier0에 연결한 다음 Tier0 작업을 도와주세요.`}</pre>
+		<pre class="t0-prompt" id="t0-agent-prompt">{`https://tier0.app/docs/using-tier0/operating-on-tier0-with-agents/ 를 읽고 MCP로 Tier0에 연결한 다음 Tier0 작업을 도와주세요.`}</pre>
 		<button class="t0-copy" id="t0-copy-btn" type="button">
 			<svg class="t0-copy-icon t0-copy-icon--copy" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 				<rect x="5" y="5" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.25" />
@@ -27,11 +28,11 @@ next: false
 	<div class="t0-banner-side">
 		<div class="t0-side-group">
 			<p class="t0-side-label">MCP로 agent 연결</p>
-			<a class="t0-side-link" href="/ko/using-tier0/operating-on-tier0-with-agents/">MCP 연결 가이드</a>
+			<a class="t0-side-link" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ko/using-tier0/operating-on-tier0-with-agents/"}>MCP 연결 가이드</a>
 		</div>
 		<div class="t0-side-group">
 			<p class="t0-side-label">agent용 machine-readable endpoint:</p>
-			<a class="t0-side-link" href="/llms.txt">/llms.txt</a>
+			<a class="t0-side-link" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "llms.txt"}>/llms.txt</a>
 		</div>
 	</div>
 </section>
@@ -39,7 +40,7 @@ next: false
 <script is:inline>{`
 document.getElementById('t0-copy-btn').addEventListener('click', function () {
 	var b = this;
-	var text = document.getElementById('t0-agent-prompt').innerText;
+	var text = document.getElementById('t0-agent-prompt').innerText.replace('https://tier0.app/docs/', location.origin + '/docs/');
 	var done = function () {
 		b.textContent = '복사됨';
 		setTimeout(function () { b.textContent = '프롬프트 복사'; }, 1600);
@@ -69,15 +70,15 @@ document.getElementById('t0-copy-btn').addEventListener('click', function () {
 </div>
 
 <section class="t0-grid not-content">
-	<a class="t0-cell" href="/ko/best-practice/permissions/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ko/best-practice/permissions/"}>
 		<span class="t0-tag">접근</span>
 		<div class="t0-cell-body"><h3>RBAC 접근 제어</h3><p>워크스페이스 좌석과 비즈니스 역할로 플랫폼 및 앱 접근을 관리합니다.</p><span class="t0-more">자세히 보기</span></div>
 	</a>
-	<a class="t0-cell" href="/ko/best-practice/connecting-industrial-protocols/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ko/best-practice/connecting-industrial-protocols/"}>
 		<span class="t0-tag">데이터</span>
 		<div class="t0-cell-body"><h3>데이터 소스 연결</h3><p>산업 장비와 비즈니스 시스템 등의 데이터를 UNS에 연결합니다.</p><span class="t0-more">자세히 보기</span></div>
 	</a>
-	<a class="t0-cell" href="/ko/best-practice/security-and-resilience/">
+	<a class="t0-cell" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + "ko/best-practice/security-and-resilience/"}>
 		<span class="t0-tag">보안</span>
 		<div class="t0-cell-body">
 			<h3>보안 및 복원력</h3>

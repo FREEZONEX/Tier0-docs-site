@@ -1,8 +1,12 @@
 ---
 import spec from '../../public/openapi/tier0-cloud-v2.en.json';
 import zhSpec from '../../public/openapi/tier0-cloud-v2.zh-cn.json';
+import enterpriseSpec from '../../public/openapi/tier0-enterprise-v2.en.json';
+import enterpriseZhSpec from '../../public/openapi/tier0-enterprise-v2.zh-cn.json';
 const isChinese = Astro.props.locale === 'zh-cn';
-const activeSpec = isChinese ? zhSpec : spec;
+const isEnterprise = Astro.props.edition === 'enterprise';
+const activeSpec = isEnterprise ? (isChinese ? enterpriseZhSpec : enterpriseSpec) : (isChinese ? zhSpec : spec);
+const basePath = import.meta.env.BASE_URL.replace(/\/?$/, '/') + (isChinese ? 'zh-cn/reference/tier0-openapi/' : 'reference/tier0-openapi/');
 ---
 
 <!doctype html>
@@ -11,7 +15,7 @@ const activeSpec = isChinese ? zhSpec : spec;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="algolia-site-verification" content="958EE07D47EDCCC6" />
-    <title>{isChinese ? 'Tier0 OpenAPI 参考' : 'Tier0 OpenAPI Reference'}</title>
+    <title>{`Tier0 ${isEnterprise ? 'Enterprise' : 'Cloud'} OpenAPI ${isChinese ? '参考' : 'Reference'}`}</title>
     <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
     <style>
       :root {
@@ -134,8 +138,13 @@ const activeSpec = isChinese ? zhSpec : spec;
   </head>
   <body>
     <header class="api-header">
-      <h1>{isChinese ? 'Tier0 OpenAPI 参考' : 'Tier0 OpenAPI Reference'}</h1>
-      <a href={isChinese ? '/zh-cn/using-tier0/working-with-factory-data/#api' : '/using-tier0/working-with-factory-data/#api'}>{isChinese ? '返回“使用工厂数据”' : 'Back to Working with Factory Data'}</a>
+      <h1>{`Tier0 ${isEnterprise ? 'Enterprise' : 'Cloud'} OpenAPI ${isChinese ? '参考' : 'Reference'}`}</h1>
+      <nav aria-label={isChinese ? '选择版本' : 'Choose edition'}>
+        <a href={basePath} aria-current={!isEnterprise ? 'page' : undefined}>Cloud</a>
+        <span aria-hidden="true"> · </span>
+        <a href={`${basePath}enterprise/`} aria-current={isEnterprise ? 'page' : undefined}>Enterprise</a>
+      </nav>
+      <a href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + (isChinese ? 'zh-cn/using-tier0/working-with-factory-data/#api' : 'using-tier0/working-with-factory-data/#api')}>{isChinese ? '返回“使用工厂数据”' : 'Back to Working with Factory Data'}</a>
     </header>
     <main class="api-document">
       <div id="swagger-ui"></div>

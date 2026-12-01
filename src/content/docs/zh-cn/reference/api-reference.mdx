@@ -1,25 +1,51 @@
 ---
 title: API 参考
 description: 连接 Tier0 API、检查响应，并安全地重试写入。
+editions: [cloud, enterprise]
 ---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 连接与认证
 
 - **基础 URL**：`https://<your-tier0-host>/openapi/v2`
 - **认证**：在 `x-api-key` 请求头中发送 Tier0 API Key。
+- API Key 仅保存在可信服务端，不要放入 URL、浏览器代码或日志。
 
-## 检查结果
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
+[Cloud OpenAPI 接口](../tier0-openapi/)列出路径、参数、限制和响应 Schema。
+
+### 检查结果
 
 - 对 `/uns/` 请求同时检查 HTTP 状态和响应体。成功响应的状态为 `2xx` 且 `code: 0`，结果在 `data` 中。
 - 失败时查看 `error.code`，并保留 `requestId` 以便排查。
 - 批量请求即使返回 HTTP `200`，也要逐项检查，部分项目可能失败。
 
-## 重试写入
+### 重试写入
 
 - 查看 `error.execution`，判断写入是否未开始、已回滚、已提交或结果未知。
 - 仅当 `error.retry.safe` 为 `true` 时，才使用相同幂等键重试同一请求。如果给出等待时间，至少等待 `error.retry.afterMs` 或 `Retry-After` 响应头指定的时长。
 - 如果批量请求部分提交，先核对成功项目，再提交剩余工作。若结果未知且响应未确认可安全重试，先验证写入是否生效。
 
-:::note
-详细信息请查看 [OpenAPI 参考](../tier0-openapi/)。
-:::
+</TabItem>
+<TabItem label="Enterprise">
+
+本契约来自 `dev3.0`。调用前请核对实际实例的契约版本和开放能力。
+
+### 检查结果
+
+- 普通请求使用 `POST` 和 JSON。文件 URL、下载接口及 Record 订阅使用 `GET`；订阅返回 Server-Sent Events。具体方法和请求结构以各接口定义为准。
+- 大多数 JSON 响应包含 `code`、`msg`、`requestId` 和 `data`。Stream 请求、订阅和文件下载有各自的响应格式，请按接口 Schema 处理。
+- 个人 API Key 受 Key 范围和所属用户当前权限共同约束；App Key 还需要 App 授权。契约中列出接口不代表当前 Key 都有调用权限。
+
+### 重试写入
+
+- 接口支持时，可使用 `dryRun`、`expectedRevision` 和 `idempotencyKey` 控制写入。预检成功不等于已提交；异步受理后须根据 `jobId` 查询结果。
+- 超时或结果不明时，先查询资源或任务状态，再决定是否重试。批量操作部分成功时逐项核对，只重试未提交的工作。
+
+路径、参数、限制和响应 Schema 请查阅 [Enterprise OpenAPI 接口](../tier0-openapi/enterprise/)。
+
+</TabItem>
+</Tabs>

@@ -30,15 +30,19 @@ function setOutlineTitle(document, title, locale) {
 	const first = outlines?.lookup(PDFName.of('First'), PDFDict);
 	if (!first) throw new Error('The PDF is missing its manual bookmark.');
 	let sectionRef = first.get(PDFName.of('First'));
-	for (const expected of MANUAL_LOCALES[locale].sections) {
-		if (!sectionRef) throw new Error(`The PDF is missing the ${expected} bookmark.`);
+	const expectedSections = MANUAL_LOCALES[locale].sections;
+	let previousIndex = -1;
+	while (sectionRef) {
 		const section = document.context.lookup(sectionRef, PDFDict);
-		if (section.lookup(PDFName.of('Title'))?.decodeText() !== expected || !section.get(PDFName.of('First'))) {
-			throw new Error(`The ${expected} bookmark hierarchy has changed.`);
+		const label = section.lookup(PDFName.of('Title'))?.decodeText();
+		const index = expectedSections.indexOf(label);
+		if (index <= previousIndex || !section.get(PDFName.of('First'))) {
+			throw new Error(`The ${label} bookmark hierarchy has changed.`);
 		}
+		previousIndex = index;
 		sectionRef = section.get(PDFName.of('Next'));
 	}
-	if (sectionRef) throw new Error('The PDF has an unexpected top-level bookmark.');
+	if (previousIndex < 0) throw new Error('The PDF is missing section bookmarks.');
 	first.set(PDFName.of('Title'), PDFHexString.fromText(title));
 }
 

@@ -58,12 +58,12 @@ const agents: Agent[] = [
   {
     name: 'WorkBuddy',
     type: 'image',
-    src: '/images/workbuddy-logo.svg',
+    src: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}images/workbuddy-logo.svg`,
   },
 ];
 
 const locale =
-  Astro.url.pathname.split('/')[1] ?? '';
+  Astro.url.pathname.replace(import.meta.env.BASE_URL, '/').split('/')[1] ?? '';
 
 const introByLocale: Record<string, string> = {
   'zh-cn': '使用你熟悉的 AI agent 操作 Tier0。',

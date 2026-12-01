@@ -1,0 +1,21 @@
+---
+title: Using Apps Locally
+description: Use Tier0 applications in a local Enterprise environment.
+editions: [enterprise]
+---
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Tier0 Cloud supports building industrial applications using AI agent,
+and then you can export them to Enterprise for daily use to save resources.
+:::note[What needs your attention]
+- Specifically state the input sources of the application in the prompt when generating it on Cloud Builder.
+- Make sure the source Tables match on both the prompt and Enterprise, so the application works after import from Cloud to Enterprise.
+:::
+
+<Steps>
+1. Build the application on Tier0 Cloud, with the input sources stated clear in the prompt.
+2. Prepare the data foundation, which match what stated in the prompt, on Enterprise.
+3. Export the application from Cloud, including necessary UNS data Tables generated from application operation.
+4. Import the application in **App**, and assign roles to users.
+5. Use the application in **Launchpad**.
+</Steps>

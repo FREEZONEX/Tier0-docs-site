@@ -1,19 +1,26 @@
 ---
 import { getCollection, render } from 'astro:content';
-import openApiSpec from '../data/archive/tier0-openapi.json';
-import { MANUAL_LOCALES, MANUAL_DOCUMENTS, manualText } from '../lib/manual-locales.js';
+import cloudOpenApiSpec from '../../public/openapi/tier0-cloud-v2.en.json';
+import cloudZhOpenApiSpec from '../../public/openapi/tier0-cloud-v2.zh-cn.json';
+import enterpriseOpenApiSpec from '../../public/openapi/tier0-enterprise-v2.en.json';
+import enterpriseZhOpenApiSpec from '../../public/openapi/tier0-enterprise-v2.zh-cn.json';
+import { MANUAL_LOCALES, MANUAL_DOCUMENTS, MANUAL_EDITIONS, manualText } from '../lib/manual-locales.js';
 import '../styles/custom.css';
 
-interface Props { locale?: string; }
-const { locale = 'en' } = Astro.props;
+interface Props { locale?: string; edition?: string; }
+const { locale = 'en', edition = 'cloud' } = Astro.props;
 if (!Object.hasOwn(MANUAL_LOCALES, locale)) throw new Error(`Unsupported PDF locale: ${locale}`);
+if (!MANUAL_EDITIONS.includes(edition)) throw new Error(`Unsupported PDF edition: ${edition}`);
 const language = MANUAL_LOCALES[locale as keyof typeof MANUAL_LOCALES];
 const t = (text: string) => manualText(locale, text);
-const DOC_ORDER = MANUAL_DOCUMENTS;
 const sectionLabel = (section: string) => language.sections[MANUAL_LOCALES.en.sections.indexOf(section)];
 
 const allDocs = await getCollection('docs');
 const docsById = new Map(allDocs.map((entry) => [entry.id, entry]));
+// The manual follows the visible sidebar; other docs may remain published but hidden from navigation.
+const missingDocs = MANUAL_DOCUMENTS.filter(({ slug }) => !docsById.has(slug));
+if (missingDocs.length) throw new Error(`PDF manual order contains missing pages: ${missingDocs.map(({ slug }) => slug).join(', ')}`);
+const DOC_ORDER = MANUAL_DOCUMENTS.filter(({ slug }) => docsById.get(slug)?.data.editions.includes(edition));
 const renderedDocs = await Promise.all(
 	DOC_ORDER.map(async (item, index) => {
 		const localizedSlug = locale === 'en' ? item.slug : `${locale}/${item.slug}`;
@@ -32,46 +39,34 @@ const renderedDocs = await Promise.all(
 	})
 );
 
+const openApiSpec = edition === 'cloud'
+	? (locale === 'zh-cn' ? cloudZhOpenApiSpec : cloudOpenApiSpec)
+	: edition === 'enterprise'
+		? (locale === 'zh-cn' ? enterpriseZhOpenApiSpec : enterpriseOpenApiSpec)
+		: undefined;
 const HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options']);
-const openApiPaths = (openApiSpec.paths ?? {}) as Record<string, Record<string, unknown>>;
+const openApiPaths = (openApiSpec?.paths ?? {}) as Record<string, Record<string, unknown>>;
 const apiOperations = Object.entries(openApiPaths).flatMap(([path, pathItem]) =>
 	Object.entries(pathItem)
-		.filter(([method]) => HTTP_METHODS.has(method.toLowerCase()) && !path.startsWith('/flow/'))
+		.filter(([method]) => HTTP_METHODS.has(method.toLowerCase()))
 		.map(([method, operation]) => ({
 			method: method.toUpperCase(),
 			path,
 			operation: operation as Record<string, unknown>,
+			group: Array.isArray((operation as Record<string, unknown>).tags) && typeof (operation as Record<string, unknown>).tags[0] === 'string'
+				? (operation as Record<string, unknown>).tags[0] as string : 'Other',
 		}))
 );
-const API_GROUPS = [
-	{ name: 'UNS', description: 'Read, write, and manage Unified Namespace data.' },
-	{ name: 'Assets', description: 'Upload, download, and manage stored files.' },
-	{ name: 'Authentication', description: 'Verify the current OpenAPI identity and permissions.' },
-	{ name: 'Platform and Projects', description: 'Read platform information and manage projects.' },
-	{ name: 'MQTT Authentication', description: 'Create and remove MQTT credentials.' },
-] as const;
-
-function groupForPath(path: string): (typeof API_GROUPS)[number] {
-	if (path.startsWith('/uns/')) return API_GROUPS[0];
-	if (path.startsWith('/assets/')) return API_GROUPS[1];
-	if (path.startsWith('/auth/')) return API_GROUPS[2];
-	if (path.startsWith('/mqtt-auth/')) return API_GROUPS[4];
-	return API_GROUPS[3];
-}
-
-function operationRank(path: string): number {
-	return path === '/assets/upload' ? 99 : 0;
-}
-
-const groupedApiOperations = API_GROUPS.map((group) => ({
-	...group,
-	operations: apiOperations
-		.filter((operation) => groupForPath(operation.path).name === group.name)
-		.sort((left, right) => operationRank(left.path) - operationRank(right.path) || left.path.localeCompare(right.path)),
-})).filter((group) => group.operations.length > 0);
+const apiTags = new Map((openApiSpec?.tags ?? []).map((tag) => [tag.name, tag.description]));
+const groupedApiOperations = [...new Set(apiOperations.map((operation) => operation.group))].map((name) => ({
+	name,
+	description: apiTags.get(name) ?? '',
+	operations: apiOperations.filter((operation) => operation.group === name)
+		.sort((left, right) => left.path.localeCompare(right.path)),
+}));
 const apiSchemas = Object.entries(
-	((openApiSpec.components ?? {}).schemas ?? {}) as Record<string, unknown>
-).filter(([name, schema]) => !/source\s?flow|event\s?flow/i.test(name + JSON.stringify(schema))).sort(([left], [right]) => left.localeCompare(right));
+	((openApiSpec?.components ?? {}).schemas ?? {}) as Record<string, unknown>
+).sort(([left], [right]) => left.localeCompare(right));
 const formatApiJson = (value: unknown) => JSON.stringify(value, null, 2);
 
 type OpenApiRecord = Record<string, unknown>;
@@ -80,7 +75,7 @@ function isOpenApiRecord(value: unknown): value is OpenApiRecord {
 	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-const componentSchemas = ((openApiSpec.components ?? {}).schemas ?? {}) as Record<string, unknown>;
+const componentSchemas = ((openApiSpec?.components ?? {}).schemas ?? {}) as Record<string, unknown>;
 
 function resolveSchema(schema: unknown): OpenApiRecord | undefined {
 	if (!isOpenApiRecord(schema)) return undefined;
@@ -213,7 +208,7 @@ function valueForSchema(schema: unknown, depth = 0): unknown {
 }
 
 function curlExample(method: string, path: string, operation: OpenApiRecord): string {
-	const lines = [`curl --request ${method} 'https://<tier0-host>/openapi/v1${path}'`];
+	const lines = [`curl --request ${method} 'https://<tier0-host>/openapi/v2${path}'`];
 	if (path !== '/assets/files/public') lines.push("  --header 'x-api-key: <api-key>'");
 	const [mediaType, schema] = mediaSchemas(operation.requestBody)[0] ?? [];
 	if (mediaType === 'application/json' && schema) {
@@ -679,12 +674,12 @@ function curlExample(method: string, path: string, operation: OpenApiRecord): st
 						</div>
 					))
 				}
-				<div class="pdf-toc-section">
+				{openApiSpec && <div class="pdf-toc-section">
 					<div class="pdf-toc-section-title">{t('Appendix')}</div>
 					<ol>
 						<li><a href="#api-reference-appendix">{t('Complete OpenAPI Reference')}</a></li>
 					</ol>
-				</div>
+				</div>}
 			</nav>
 
 			{
@@ -710,7 +705,7 @@ function curlExample(method: string, path: string, operation: OpenApiRecord): st
 				})
 			}
 
-			<section id="api-reference-appendix" class="pdf-api-appendix">
+			{openApiSpec && <section id="api-reference-appendix" class="pdf-api-appendix">
 				<header class="pdf-doc-header">
 					<div class="pdf-doc-kicker">{sectionLabel('Reference')}</div>
 					<h1>{t('OpenAPI Reference Appendix')}</h1>
@@ -725,8 +720,8 @@ function curlExample(method: string, path: string, operation: OpenApiRecord): st
 				</p>
 				{
 					groupedApiOperations.map((group) => <section class="pdf-api-group-section">
-						<h3 class="pdf-api-group">{t(group.name)}</h3>
-						<p class="pdf-api-group-description">{t(group.description)}</p>
+						<h3 class="pdf-api-group">{group.name}</h3>
+						{group.description && <p class="pdf-api-group-description">{group.description}</p>}
 						{group.operations.map(({ method, path, operation }) => (
 							<section class="pdf-api-operation">
 								<h4>
@@ -838,7 +833,7 @@ function curlExample(method: string, path: string, operation: OpenApiRecord): st
 						</section>
 					))
 				}
-			</section>
+			</section>}
 		</main>
 	</body>
 </html>

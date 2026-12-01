@@ -13,19 +13,24 @@ npm run build     # static output in dist/ — must pass before committing
 npm run preview   # preview the production build
 ```
 
-Requires Node 22.12+ and npm 9.6.5+. No other services needed.
+Requires Node 22.12+ and npm 9.6.5+. Production PDF downloads also require Playwright Chromium and the Node server described below.
 
 ## PDF manuals
 
-`npm run pdf` builds the site and refreshes the downloadable manuals in all five languages:
-English (`en`), Simplified Chinese (`zh-cn`), Japanese (`ja`), Spanish (`es`), and Korean (`ko`).
-The export dialog defaults to the current page language and allows a separate PDF language choice.
-Untranslated chapters include a localized notice and use the English source; OpenAPI source descriptions remain in English.
+The export dialog generates a PDF on demand for the selected language and edition. It supports English (`en`), Simplified Chinese (`zh-cn`), Japanese (`ja`), Spanish (`es`), and Korean (`ko`). Only chapters whose `editions` include the selected edition are printed. Tabs with `syncKey="edition"` print only the matching tab. Cloud and Enterprise include their respective OpenAPI v2 appendices; Edge has no OpenAPI appendix.
 
-Run this command after changing documentation before publishing updated PDF downloads. It requires
-Chrome, Edge, or Playwright Chromium. To refresh one language after building, use `PDF_LOCALE=ja node scripts/export-pdf.mjs`
-(PowerShell: `$env:PDF_LOCALE='ja'; node scripts/export-pdf.mjs`). The PDFs are written to `public/downloads/`
-and copied into `dist/downloads/`; include the updated download files in the release.
+Build and serve the site with the Node server so `/api/manual.pdf` can run Playwright and return the PDF directly:
+
+```bash
+npm install
+npx playwright install chromium
+npm run build
+npm run serve  # PORT=4321 by default
+```
+
+Deploy the Node server behind the docs domain, or route `/api/manual.pdf` to it if another server handles static files. The server renders one PDF at a time, uses a temporary file, and deletes it after delivery. Rebuild and redeploy after documentation changes; no batch PDF export is needed. The optional `npm run pdf` command remains available for offline batch exports and requires a browser runtime.
+
+`npm run dev` exposes the same endpoint and renders the current development pages, so a local preview can download a PDF after edits without building first.
 
 ## Structure
 
@@ -61,7 +66,7 @@ src/content.config.ts              # frontmatter schema (editions field)
    ---
    title: My Page
    description: One sentence — this feeds search and llms.txt.
-   editions: [cloud, enterprise]   # omit if the page applies to all editions
+   editions: [cloud, enterprise]   # use [edge, cloud, enterprise] for shared pages
    ---
    ```
 
@@ -82,6 +87,6 @@ The complete, binding conventions live in [AGENTS.md](AGENTS.md) (symlinked as `
 
 | Item | Where |
 |---|---|
-| Set the real docs domain (currently `https://docs.tier0.app` placeholder) | `site` in `astro.config.mjs` |
+| Keep the docs domain and `/docs` proxy mapping aligned | `SITE_URL` and `BASE_PATH` in `astro.config.mjs` |
 | Re-verify prices against tier0.app/pricing | `architecture/choosing-version.mdx` |
 | Add CI running `npm run build` on PRs | — |

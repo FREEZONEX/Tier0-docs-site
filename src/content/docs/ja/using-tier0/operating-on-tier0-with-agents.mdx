@@ -21,7 +21,11 @@ MCP を介して AI Agent を Tier0 に接続します。Agent は付与され�
 ## Agent を接続する
 
 :::tip[Agent に接続を依頼する]
-次のプロンプトを使って、Agent に Tier0 MCP を追加させます。
+エディションを選び、次のプロンプトで Agent に Tier0 MCP を追加させます。Enterprise では、`enterprise_address` を現在の環境のドメインに置き換えてください。
+
+<Tabs syncKey="edition">
+<TabItem label="Cloud">
+
 ```
 Tier0 MCP を追加してください：
 サーバー名：tier0
@@ -29,13 +33,27 @@ Tier0 MCP を追加してください：
 トランスポート：Streamable HTTP
 認証：ブラウザーで OAuth
 ```
+
+</TabItem>
+<TabItem label="Enterprise">
+
+```
+Tier0 MCP を追加してください：
+サーバー名：tier0
+サーバー URL：https://enterprise_address/mcp
+トランスポート：Streamable HTTP
+認証：ブラウザーで OAuth
+```
+
+</TabItem>
+</Tabs>
 :::
 
 :::note
 以下では Codex を例にします。
 :::
 
-<Tabs syncKey="edition">
+<Tabs syncKey="mcp-setup-method">
   <TabItem label="手動で追加">
     1. **設定** > **Plugin** > **MCP** で Tier0 から取得した URL を使って MCP サーバーを追加します。
     2. Tier0 の **設定** > **API Keys** > **Personal Keys** で必要な権限の個人 API キーを作成します。

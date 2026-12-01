@@ -7,9 +7,8 @@ export const collections = {
 		loader: docsLoader(),
 		schema: docsSchema({
 			extend: z.object({
-				// Which Tier0 editions a page applies to. Omit on
-				// edition-agnostic pages (concepts, landing).
-				editions: z.array(z.enum(['edge', 'cloud', 'enterprise'])).optional(),
+				// Every page declares its applicable editions; shared pages list all three.
+				editions: z.array(z.enum(['edge', 'cloud', 'enterprise'])).min(1),
 			}),
 		}),
 	}),
