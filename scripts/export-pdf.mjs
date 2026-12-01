@@ -165,33 +165,6 @@ try {
 			return filtered;
 		}, { edition, localeLabels: language.editionTabs, englishLabels: MANUAL_LOCALES.en.editionTabs });
 		console.log(`Selected ${edition} in ${editionTabs} edition tab groups.`);
-		const excludedEditionBlocks = await page.evaluate((selectedEdition) => {
-			let removed = 0;
-			for (const block of document.querySelectorAll('[data-pdf-edition]')) {
-				if (block.getAttribute('data-pdf-edition') === selectedEdition) continue;
-				block.remove();
-				removed += 1;
-			}
-			return removed;
-		}, edition);
-		console.log(`Excluded ${excludedEditionBlocks} other-edition blocks.`);
-		const journeyRows = await page.evaluate((selectedEdition) => {
-			if (selectedEdition === 'edge') return 0;
-			let removed = 0;
-			for (const row of document.querySelectorAll('article[data-route="get-started/user-journey"] .t0-journey-table tbody tr')) {
-				const editionCell = row.querySelector('td:nth-child(3)');
-				if (!editionCell) throw new Error('User journey row is missing its edition cell.');
-				const editions = editionCell.textContent?.toLowerCase() ?? '';
-				if (!editions.includes(selectedEdition)) {
-					row.remove();
-					removed += 1;
-				} else {
-					editionCell.textContent = selectedEdition === 'cloud' ? 'Cloud' : 'Enterprise';
-				}
-			}
-			return removed;
-		}, edition);
-		console.log(`Excluded ${journeyRows} other-edition user journey rows.`);
 		await page.evaluate(() => document.fonts.ready);
 		try {
 			await page.waitForFunction(
