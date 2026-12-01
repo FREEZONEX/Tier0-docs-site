@@ -33,7 +33,18 @@ The following IP addresses are placeholders. Replace them with the real site net
 
 ## Overall Topology
 
-<img width={650} src="https://enterpriseimage.oss-cn-hangzhou.aliyuncs.com/9.png" />
+```mermaid
+flowchart TB
+    clients["Clients / Site Systems"] -->|"HTTPS / MQTT<br/>443 / 1883 / 8883"| app["ent-enterprise-01<br/>10.60.10.11<br/>tier0-enterprise + EMQX"]
+    app -->|"PostgreSQL 5432"| vip["DB VIP<br/>10.60.20.10:5432"]
+    vip -->|"Current primary"| db1["ent-db-01<br/>10.60.20.11<br/>Primary candidate"]
+    vip -.->|"After failover"| db2["ent-db-02<br/>10.60.20.12<br/>Standby candidate"]
+    db1 -.->|"WAL replication"| db2
+    db1 -.->|"Quorum / health"| witness["Witness<br/>10.60.20.13"]
+    db2 -.->|"Quorum / promotion"| witness
+    classDef t0accent fill:#B2ED1D,stroke:#73B200,color:#171717
+    class vip t0accent
+```
 
 Core paths:
 

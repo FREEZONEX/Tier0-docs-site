@@ -11,6 +11,8 @@ import { MANUAL_EDITIONS, MANUAL_LOCALES } from '../src/lib/manual-locales.js';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const distDir = join(root, 'dist');
 const port = Number(process.env.PORT ?? 4321);
+const pdfTimeoutMs = Number(process.env.PDF_TIMEOUT_MS ?? 240_000);
+if (!Number.isFinite(pdfTimeoutMs) || pdfTimeoutMs <= 0) throw new Error('PDF_TIMEOUT_MS must be a positive number.');
 
 const mimeTypes = {
 	'.css': 'text/css; charset=utf-8',
@@ -36,8 +38,9 @@ function sendText(response, status, message) {
 	response.end(message);
 }
 
-function runExporter(locale, edition, title, outputPath, baseUrl) {
+function runExporter(locale, edition, title, outputPath, baseUrl, signal) {
 	return new Promise((resolveRun, rejectRun) => {
+		if (signal.aborted) return rejectRun(signal.reason);
 		const child = spawn(process.execPath, [join(root, 'scripts/export-pdf.mjs')], {
 			cwd: root,
 			env: {
@@ -53,14 +56,21 @@ function runExporter(locale, edition, title, outputPath, baseUrl) {
 			stdio: ['ignore', 'pipe', 'pipe'],
 		});
 		let output = '';
+		const stopExporter = () => child.kill('SIGTERM');
+		signal.addEventListener('abort', stopExporter, { once: true });
 		for (const stream of [child.stdout, child.stderr]) {
 			stream.on('data', (chunk) => {
 				output = (output + chunk.toString()).slice(-6000);
 			});
 		}
-		child.once('error', rejectRun);
+		child.once('error', (error) => {
+			signal.removeEventListener('abort', stopExporter);
+			rejectRun(error);
+		});
 		child.once('close', (code) => {
-			if (code === 0) resolveRun();
+			signal.removeEventListener('abort', stopExporter);
+			if (signal.aborted) rejectRun(signal.reason);
+			else if (code === 0) resolveRun();
 			else rejectRun(new Error(`PDF export failed (${code}): ${output}`));
 		});
 	});
@@ -75,16 +85,23 @@ export async function sendManual(response, url, { baseUrl } = {}) {
 		return;
 	}
 	if (rendering) {
+		response.setHeader('retry-after', '15');
 		sendText(response, 429, 'A PDF is already being generated. Please try again shortly.');
 		return;
 	}
 	rendering = true;
+	const controller = new AbortController();
+	const timeout = setTimeout(() => controller.abort(new Error('PDF generation timed out.')), pdfTimeoutMs);
+	const onClose = () => {
+		if (!response.writableFinished) controller.abort(new Error('PDF client disconnected.'));
+	};
+	response.once('close', onClose);
 	let tempDir;
 	let outputPath;
 	try {
 		tempDir = await mkdtemp(join(tmpdir(), 'tier0-manual-'));
 		outputPath = join(tempDir, 'manual.pdf');
-		await runExporter(locale, edition, title, outputPath, baseUrl);
+		await runExporter(locale, edition, title, outputPath, baseUrl, controller.signal);
 		const info = await stat(outputPath);
 		const safeTitle = title.replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-').slice(0, 90) || 'Tier0-Manual';
 		const filename = `${safeTitle}-${locale}-${edition}.pdf`;
@@ -102,10 +119,12 @@ export async function sendManual(response, url, { baseUrl } = {}) {
 			stream.pipe(response);
 		});
 	} catch (error) {
-		console.error(error);
-		if (!response.headersSent) sendText(response, 500, 'Could not generate the PDF.');
+		if (!response.destroyed || error?.message !== 'PDF client disconnected.') console.error(error);
+		if (!response.headersSent && !response.destroyed) sendText(response, 500, 'Could not generate the PDF.');
 		else response.destroy();
 	} finally {
+		clearTimeout(timeout);
+		response.removeListener('close', onClose);
 		if (outputPath) await unlink(outputPath).catch(() => {});
 		if (tempDir) await rmdir(tempDir).catch(() => {});
 		rendering = false;
@@ -151,6 +170,12 @@ async function sendStatic(response, url) {
 
 const server = createServer((request, response) => {
 	const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
+	if (url.pathname === '/healthz') {
+		if (request.method !== 'GET' && request.method !== 'HEAD') return sendText(response, 405, 'Method not allowed.');
+		response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+		response.end(request.method === 'HEAD' ? undefined : 'ok\n');
+		return;
+	}
 	if (url.pathname === '/api/manual.pdf') {
 		if (request.method !== 'GET') return sendText(response, 405, 'Method not allowed.');
 		void sendManual(response, url);

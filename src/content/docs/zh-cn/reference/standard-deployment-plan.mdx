@@ -33,7 +33,18 @@ editions: [enterprise]
 
 ## 总体拓扑
 
-<img width={650} src="https://enterpriseimage.oss-cn-hangzhou.aliyuncs.com/9-1.png" />
+```mermaid
+flowchart TB
+    clients["用户 / 现场系统"] -->|"HTTPS / MQTT<br/>443 / 1883 / 8883"| app["ent-enterprise-01<br/>10.60.10.11<br/>tier0-enterprise + EMQX"]
+    app -->|"PostgreSQL 5432"| vip["DB VIP<br/>10.60.20.10:5432"]
+    vip -->|"当前主库"| db1["ent-db-01<br/>10.60.20.11<br/>主库候选"]
+    vip -.->|"故障切换后"| db2["ent-db-02<br/>10.60.20.12<br/>备库候选"]
+    db1 -.->|"WAL 复制"| db2
+    db1 -.->|"仲裁 / 健康检查"| witness["Witness<br/>10.60.20.13"]
+    db2 -.->|"仲裁 / 提升"| witness
+    classDef t0accent fill:#B2ED1D,stroke:#73B200,color:#171717
+    class vip t0accent
+```
 
 核心链路：
 

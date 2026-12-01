@@ -1,0 +1,11 @@
+.git
+.astro
+node_modules
+dist
+.domain-verify-dist
+.verify-dist
+output
+tmp
+*.log
+.env
+.env.*
