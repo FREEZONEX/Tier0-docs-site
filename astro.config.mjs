@@ -18,18 +18,14 @@ const algoliaConfig = {
 const legacySlugRedirects = Object.fromEntries(
 	[
 		['get-started/choosing-version', 'get-started/choosing-the-best-product'],
-		['using-tier0/uns-concepts', 'using-tier0/factory-data-foundation'],
 		['using-tier0/connect-data', 'using-tier0/preparing-data-foundation'],
 		['using-tier0/fleet-management', 'using-tier0/manage-data-from-center-to-edge'],
 		['using-tier0/working-with-uns-data', 'using-tier0/working-with-factory-data'],
 		['using-tier0/build-apps', 'using-tier0/building-apps'],
 		['using-tier0/digital-twin', 'using-tier0/building-digital-twins'],
 		['using-tier0/agents', 'using-tier0/operating-on-tier0-with-agents'],
-		['best-practice/uns-modeling', 'best-practice/modeling-factory-data'],
 		['best-practice/protocol-connections', 'best-practice/connecting-industrial-protocols'],
-		['best-practice/building-data-workflow-with-agent', 'best-practice/building-shopfloor-workflow-with-agent'],
 		['best-practice/view-uns-with-digital-twin', 'best-practice/displaying-data-with-digital-twin'],
-		['reference/skill-reference', 'reference/cli-commands-reference'],
 		['reference/high-availability-deployment', 'reference/high-availability-deployment-plan'],
 	].flatMap(([from, to]) =>
 		['', 'zh-cn/', 'ja/', 'es/', 'ko/'].map((locale) => [
@@ -238,11 +234,6 @@ export default defineConfig({
 							translations: { 'zh-CN': '安全与可靠性', ja: 'セキュリティとレジリエンス', es: 'Seguridad y resiliencia', ko: '보안 및 복원력' },
 							slug: 'best-practice/security-and-resilience',
 						},
-						// {
-						// 	label: 'Building Shopfloor Workflow with Agent',
-						// 	translations: { 'zh-CN': '用 Agent 构建车间工作流', ja: 'Agent で現場ワークフローを構築する', es: 'Crear flujos de planta con Agent', ko: 'Agent로 현장 워크플로 구축하기' },
-						// 	slug: 'best-practice/building-shopfloor-workflow-with-agent',
-						// },
 					],
 				},
 				{
@@ -328,20 +319,16 @@ export default defineConfig({
 						'get-started/installation',
 						'get-started/user-journey',
 						'get-started/choosing-the-best-product',
-						'using-tier0/factory-data-foundation',
 						'using-tier0/preparing-data-foundation',
 						'using-tier0/manage-data-from-center-to-edge',
 						'using-tier0/working-with-factory-data',
 						'using-tier0/building-apps',
 						'using-tier0/operating-on-tier0-with-agents',
-						'best-practice/modeling-factory-data',
-						'best-practice/building-shopfloor-workflow-with-agent',
 						'reference/embedded-builder-skills',
 						'reference/standard-port-list',
 						'reference/operations-runbook',
 						'reference/sla-and-ha-boundaries',
 						'reference/api-reference',
-						'reference/index',
 						'index',
 					],
 					exclude: [
