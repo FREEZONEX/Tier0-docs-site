@@ -12,10 +12,11 @@ const localeLabels: Record<string, string> = {
 };
 const docsHome = import.meta.env.BASE_URL.replace(/\/?$/, '/') + (locale in localeLabels ? `${locale}/` : '');
 const docsLabel = localeLabels[locale] ?? 'Documentation';
+const websiteHome = locale === 'zh-cn' ? 'https://www.tier0.cn/' : 'https://tier0.app/';
 ---
 
 <div class="site-brand sl-flex">
-	<a href="https://tier0.app/" class="site-title sl-flex">
+	<a href={websiteHome} class="site-title sl-flex">
 		{
 			config.logo && logos.dark && (
 				<>
