@@ -1,8 +1,27 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro';
+const docsBase = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <Default {...Astro.props} />
+<script is:inline define:vars={{ docsBase }}>
+	if (location.hostname === 'tier0.cn' || location.hostname === 'www.tier0.cn') {
+		var languageKey = 't0-docs-cn-language';
+		document.addEventListener('change', function (event) {
+			if (event.target?.closest('starlight-lang-select')) {
+				try {
+					if (event.target.value === docsBase) localStorage.setItem(languageKey, 'en');
+					else localStorage.removeItem(languageKey);
+				} catch (_) {}
+			}
+		}, true);
+		var selectedEnglish = false;
+		try { selectedEnglish = localStorage.getItem(languageKey) === 'en'; } catch (_) {}
+		if ((location.pathname === docsBase || location.pathname === docsBase.slice(0, -1)) && !selectedEnglish) {
+			location.replace(docsBase + 'zh-cn/' + location.search + location.hash);
+		}
+	}
+</script>
 <meta name="algolia-site-verification" content="958EE07D47EDCCC6" />
 <link rel="alternate" type="text/plain" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}llms.txt`} title="llms.txt" />
 <!-- Google tag (gtag.js) -->

@@ -337,6 +337,18 @@ const iconUrl =
 			return DOC_TITLES[docPath][lang] || DOC_TITLES[docPath].en;
 		}
 
+		function hasNoDocumentationAnswer(answer) {
+			const text = String(answer || '');
+			if (text.length > 300) return false;
+			return [
+				/(?:文档.{0,60}(?:没有找到|未找到|未提及|没有相关|暂无相关|不包含)|(?:没有找到|未找到).{0,30}文档).{0,100}(?:无法提供|不能提供|无法回答|不能回答)/,
+				/(?:(?:no (?:relevant|matching) (?:documentation|docs)|(?:documentation|docs).{0,40}not found).{0,80}(?:cannot|can't|unable to) (?:provide|answer)|(?:documentation|docs).{0,60}does not (?:include|contain|mention|cover).{0,80}(?:cannot|can't|unable to) (?:provide|answer))/i,
+				/ドキュメント.{0,60}(?:見つかりません|記載されていません|ありません).{0,80}(?:回答|提供)できません/,
+				/(?:documentación|documentos).{0,60}(?:no se encontr|no (?:incluye|contiene|menciona)).{0,80}no (?:puedo|podemos) (?:proporcionar|responder)/i,
+				/문서.{0,60}(?:찾을 수 없|언급하지 않|포함하지 않|없습니다).{0,80}(?:제공|답변)할 수 없/,
+			].some(function (pattern) { return pattern.test(text); });
+		}
+
 		function renderInlineMarkdown(text) {
 			let html = escapeHtml(text);
 			html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, href) {
@@ -520,7 +532,9 @@ const iconUrl =
 
 					messagesEl.innerHTML = messages
 						.map(function (message) {
-							const refs = Array.isArray(message.references) ? message.references : [];
+							const refs = !hasNoDocumentationAnswer(message.content) && Array.isArray(message.references)
+								? message.references
+								: [];
 							const refsHtml = refs.length
 								? '<div class="doc-chatbot-references"><div class="doc-chatbot-references-title">' +
 									escapeHtml(texts.references) +
