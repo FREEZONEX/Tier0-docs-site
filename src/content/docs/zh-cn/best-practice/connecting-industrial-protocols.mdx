@@ -109,22 +109,41 @@ Tier0 既可以作为 HTTP 服务器供第三方访问，也可以作为客户�
   "credentialRef": "ref_9ce47b8778xxxxxxxx7dad49a86dbad"
 }
 ```
+### Databricks
+- Databricks 端要求：
+    - 必须有一个工作区。
+    - 工作区中必须有可用的服务主体。
+    - 服务主体的 OAuth 密钥必须在 **sql** 范围内具有 **Restricted query** 和 **Read** 权限，才能读取数据。
+- Tier0 连接信息：
+    - **Workspace URL** 是 Databricks 工作区的根 HTTP 地址。
+    - **Client ID** 是服务主体的应用程序 ID。
+    - **OAuth Secret** 是在 **sql** 范围内具有 **Restricted query** 和 **Read** 权限的服务主体密钥。
+:::caution[Stream 读取和处理数据前必须完成]
+确保要读取的表、卷或 schema 已授予必要权限。
+:::
+:::note
+目前，Tier0 仅支持获取表列表、表数据和卷列表。
+:::
+
 ### Github
+:::note
+仅适用于 Tier0 Cloud。
+:::
 <Steps>
 1. 通过 OAuth 连接 Tier0 Github。
 2. 在数据源信息面板中查找该组织的资源。
 3. 让 Agent 创建数据流以获取所需数据。
 </Steps>
-## 从数据源获取数据
-:::note
-数据源仅负责连接服务器；数据采集和处理由**数据流**完成。
-:::
-<Steps>
-1. 让 Agent 创建数据流，从已连接的数据源获取数据。
-2. 在提示词中提供必要信息，例如 Modbus 寄存器、数据库查询语句、UA 命名空间 URI 和 MQTT 主题。
-</Steps>
-
 :::note
 - 用于认证的密码不会显示在代码中。
 - 还支持更多类型的数据源和系统集成。
 :::
+
+## 从数据源获取数据
+:::note
+数据源仅负责连接服务器；数据采集和处理由 Agent 通过 **Stream** 完成。
+:::
+<Steps>
+1. 让 Agent 创建数据流，从已连接的数据源获取数据。
+2. 在提示词中提供必要信息，例如 Modbus 寄存器、数据库查询语句、UA 命名空间 URI、MQTT 主题和 Databricks 表。
+</Steps>

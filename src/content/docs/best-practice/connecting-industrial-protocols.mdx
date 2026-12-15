@@ -109,6 +109,22 @@ Tier0 can be used as an HTTP server for third-party to access, or as a client to
   "credentialRef": "ref_9ce47b8778xxxxxxxx7dad49a86dbad"
 }
 ```
+### Databricks
+- Requirements on Databaricks:
+    - Must be in a workspace.
+    - Service principal in the workspace is available
+    - OAuth secret of the service principal must have **Restricted query** and **Read** permissions under **sql** scope for data reading.
+- Tier0 connection:
+    - **Workspace URL** is the root HTTP address of the Databricks workspace.
+    - **Client ID** is the application ID of the service principal.
+    - **OAuth Secret** is the service principal secret with **Restricted query** + **Read** permissions under **sql** scope.
+:::caution[Must do before Stream reading and processing data]
+Make sure the table, volume or schema you want to read from is equipped with necessary permissions.
+:::
+:::note
+Currently, Tier0 can get table lists, table data and volume lists only.
+:::
+
 ### Github
 :::note
 This is for Tier0 Cloud only.
@@ -118,16 +134,18 @@ This is for Tier0 Cloud only.
 2. Discover resources in this organization on the source information panel.
 3. Ask the agent to build a stream to get needed data.
 </Steps>
-## Getting Data from Sources
-:::note
-Sources are only responsible for connections to the server, data acquisition and processing are handled by **Stream**.
-:::
-<Steps>
-1. Ask the agent to build streams to get data from the connected sources.
-2. Necessary information, such as Modbus registers, database queries, UA namespace URIs, MQTT topics are required in the prompt.
-</Steps>
 
 :::note
 - Authorization passwords are not displayed in the code.
 - A wider range of data sources and system integrations are available.
 :::
+
+## Getting Data from Sources
+:::note
+Sources are only responsible for connections to the server, data acquisition and processing are handled by agent through **Stream**.
+:::
+<Steps>
+1. Ask the agent to build streams to get data from the connected sources.
+2. Necessary information, such as Modbus registers, database queries, UA namespace URIs, MQTT topics, and databricks tables are required in the prompt.
+</Steps>
+

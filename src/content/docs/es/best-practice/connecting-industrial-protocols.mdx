@@ -109,22 +109,41 @@ Tier0 puede actuar como servidor HTTP al que acceden terceros o como cliente que
   "credentialRef": "ref_9ce47b8778xxxxxxxx7dad49a86dbad"
 }
 ```
+### Databricks
+- Requisitos en Databricks:
+    - Debe existir un espacio de trabajo.
+    - Debe haber una entidad de servicio disponible en el espacio de trabajo.
+    - Para leer datos, el secreto OAuth de la entidad de servicio debe tener los permisos **Restricted query** y **Read** en el ámbito **sql**.
+- Datos para la conexión en Tier0:
+    - **Workspace URL** es la dirección HTTP raíz del espacio de trabajo de Databricks.
+    - **Client ID** es el ID de aplicación de la entidad de servicio.
+    - **OAuth Secret** es el secreto de la entidad de servicio con los permisos **Restricted query** y **Read** en el ámbito **sql**.
+:::caution[Obligatorio antes de leer y procesar datos con Stream]
+Asegúrate de que la tabla, el volumen o el esquema que quieres leer tenga los permisos necesarios.
+:::
+:::note
+Actualmente, Tier0 solo puede obtener listas de tablas, datos de tablas y listas de volúmenes.
+:::
+
 ### Github
+:::note
+Solo está disponible en Tier0 Cloud.
+:::
 <Steps>
 1. Conecta Tier0 Github mediante OAuth.
 2. Busca los recursos de esta organización en el panel de información de la fuente.
 3. Pide al Agent que cree un Stream para obtener los datos necesarios.
 </Steps>
-## Obtener datos de las fuentes
-:::note
-Las fuentes solo establecen la conexión con el servidor. **Stream** se encarga de obtener y procesar los datos.
-:::
-<Steps>
-1. Pide al Agent que cree Streams para obtener datos de las fuentes conectadas.
-2. Incluye en el prompt la información necesaria, como registros Modbus, consultas de base de datos, URI de espacios de nombres UA y temas MQTT.
-</Steps>
-
 :::note
 - Las contraseñas de autorización no se muestran en el código.
 - También se admite una gama más amplia de fuentes de datos e integraciones con otros sistemas.
 :::
+
+## Obtener datos de las fuentes
+:::note
+Las fuentes solo establecen la conexión con el servidor. El Agent obtiene y procesa los datos mediante **Stream**.
+:::
+<Steps>
+1. Pide al Agent que cree Streams para obtener datos de las fuentes conectadas.
+2. Incluye en el prompt la información necesaria, como registros Modbus, consultas de base de datos, URI de espacios de nombres UA, temas MQTT y tablas de Databricks.
+</Steps>
