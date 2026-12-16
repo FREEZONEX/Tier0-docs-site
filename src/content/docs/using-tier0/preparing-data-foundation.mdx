@@ -25,7 +25,7 @@ Tier0 builds a data foundation for customized applications that:
 
 ### Namespace
 
-All data is modeled into **Tables** under **Data** and organized based on data types.
+All data is modeled into **Table** under **Data** and organized based on business logic. Inside the data model:
 - Relational data, mostly from business systems, is stored in **Record** tables.
 - Time-series data, mostly from devices, is stored in **Sample** tables.
 
@@ -78,6 +78,13 @@ flowchart LR
 ```
 
 </div>
+
+:::tip[Use agent to build scheduled tasks]
+You can ask the Agent to create Streams for scheduled tasks based on the connected data sources.
+:::
+:::caution[What scheduled tasks cannot do]
+Scheduled tasks run periodically and do not support one-time execution.
+:::
 
 ## Building Data Foundation
 

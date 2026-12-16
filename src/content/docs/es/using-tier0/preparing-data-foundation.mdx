@@ -23,7 +23,7 @@ Tier0 establece una base para los datos de aplicaciones personalizadas: recibe d
 
 ### Namespace
 
-Todos los datos se modelan en **Tables** dentro de **Namespace** y se organizan según su tipo.
+Todos los datos se modelan en **Table**, dentro de **Data**, y se organizan según la lógica de negocio. Dentro del modelo de datos:
 
 - Los datos relacionales, principalmente de sistemas empresariales, se guardan en tablas **Record**.
 - Los datos de series temporales, principalmente de dispositivos, se guardan en tablas **Sample**.
@@ -72,6 +72,13 @@ flowchart LR
 ```
 
 </div>
+
+:::tip[Crear tareas programadas con un Agent]
+Puedes pedir al Agent que cree Streams para tareas programadas a partir de las Sources conectadas.
+:::
+:::caution[Limitaciones de las tareas programadas]
+Las tareas programadas se ejecutan periódicamente y no admiten una única ejecución.
+:::
 
 ## Construir los fundamentos de datos
 
