@@ -21106,7 +21106,7 @@
         "tags": [
           "实例身份与用户"
         ],
-        "summary": "查询工作区成员",
+        "summary": "查询工作空间成员",
         "description": "App 调用仅获得目录所需字段。 请求必须为 Content-Type: application/json 的单个 JSON 对象，最大 1 MiB；不接受未知字段。",
         "requestBody": {
           "required": true,

@@ -6885,7 +6885,7 @@
         "tags": [
           "App 与授权"
         ],
-        "description": "仅当前受管理 App 凭证可用；返回真实 App 名称和当前授权集合与 Key 权限的交集。新 App 尚无数据策略时正常返回 dataState=uninitialized、revision=0 和空集合，不创建策略或授予数据权限；按实际集合声明调用 appCollectionsEnsure 后为 ready。已有策略被管理员停用时返回 403，reason=APP_DATA_POLICY_DISABLED，不自动恢复。collections[] 含集合定义版本 revision、recordSchema、indexes、indexStatus（索引就绪状态）与 ttl；自有与授权来的集合都给出 ownerAppId（工作区集合省略）、name、description 与 directoryPath（自工作区根开始的目录名，与 appCollectionsEnsure 同形）；App 读取集合结构只用此接口。collections[].createCapability 按当前员工的真实新增规则给出 allowed、独立可写输入 schema 和版本绑定；不能用通用 record:write 或 read schema 猜测新增。limits 给出 count、总数、queryBatch、get、订阅、TTL、并发名额与幂等窗口等边界，供客户端自适应。提示不是授权凭证，写入与 replay 仍实时校验。身份只取自服务端认证，不接受 App ID 或发行人用户参数，不返回凭据。",
+        "description": "仅当前受管理 App 凭证可用；返回真实 App 名称和当前授权集合与 Key 权限的交集。新 App 尚无数据策略时正常返回 dataState=uninitialized、revision=0 和空集合，不创建策略或授予数据权限；按实际集合声明调用 appCollectionsEnsure 后为 ready。已有策略被管理员停用时返回 403，reason=APP_DATA_POLICY_DISABLED，不自动恢复。collections[] 含集合定义版本 revision、recordSchema、indexes、indexStatus（索引就绪状态）与 ttl；自有与授权来的集合都给出 ownerAppId（工作空间集合省略）、name、description 与 directoryPath（自工作空间根开始的目录名，与 appCollectionsEnsure 同形）；App 读取集合结构只用此接口。collections[].createCapability 按当前员工的真实新增规则给出 allowed、独立可写输入 schema 和版本绑定；不能用通用 record:write 或 read schema 猜测新增。limits 给出 count、总数、queryBatch、get、订阅、TTL、并发名额与幂等窗口等边界，供客户端自适应。提示不是授权凭证，写入与 replay 仍实时校验。身份只取自服务端认证，不接受 App ID 或发行人用户参数，不返回凭据。",
         "x-tier0-audience": "app",
         "x-tier0-starter": true,
         "x-tier0-readonly": true,
@@ -11612,7 +11612,7 @@
     "/uns/edges/list": {
       "post": {
         "operationId": "UnsV2EdgeNodesList",
-        "summary": "发现当前工作区的 Edge",
+        "summary": "发现当前工作空间的 Edge",
         "deprecated": false,
         "security": [
           {
@@ -14227,7 +14227,7 @@
     },
     "/agent/results/get": {
       "post": {
-        "description": "仅读取已认证工作区内的结果，resultId或operationId必须且只能提供一个；原保存编号可用于回执丢失后的只读核查，返回完整manifest与CardSpec，需要uns:read",
+        "description": "仅读取已认证工作空间内的结果，resultId或operationId必须且只能提供一个；原保存编号可用于回执丢失后的只读核查，返回完整manifest与CardSpec，需要uns:read",
         "operationId": "PlatformV2AgentResultGet",
         "requestBody": {
           "content": {
@@ -14287,7 +14287,7 @@
     },
     "/agent/results/list": {
       "post": {
-        "description": "按已认证工作区查询，可按平台会话过滤，page和size必填，size为1至100，需要uns:read",
+        "description": "按已认证工作空间查询，可按平台会话过滤，page和size必填，size为1至100，需要uns:read",
         "operationId": "PlatformV2AgentResultList",
         "requestBody": {
           "content": {
@@ -14407,7 +14407,7 @@
     },
     "/agent/cards/list": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentCardList",
         "requestBody": {
           "content": {
@@ -14467,7 +14467,7 @@
     },
     "/agent/results/pin": {
       "post": {
-        "description": "仅固定已认证工作区内的结果，需要uns:write；含CardSpec时创建对应卡片，纯表图清单创建按resultId读取详情的引用卡。同结果同画布重试返回原卡，不覆盖后续修改。",
+        "description": "仅固定已认证工作空间内的结果，需要uns:write；含CardSpec时创建对应卡片，纯表图清单创建按resultId读取详情的引用卡。同结果同画布重试返回原卡，不覆盖后续修改。",
         "operationId": "PlatformV2AgentResultPin",
         "requestBody": {
           "content": {
@@ -14527,7 +14527,7 @@
     },
     "/agent/jobs/create": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobCreate",
         "requestBody": {
           "content": {
@@ -14587,7 +14587,7 @@
     },
     "/agent/jobs/update": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobUpdate",
         "requestBody": {
           "content": {
@@ -14647,7 +14647,7 @@
     },
     "/agent/jobs/get": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobGet",
         "requestBody": {
           "content": {
@@ -14707,7 +14707,7 @@
     },
     "/agent/jobs/list": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobList",
         "requestBody": {
           "content": {
@@ -14767,7 +14767,7 @@
     },
     "/agent/jobs/pause": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobPause",
         "requestBody": {
           "content": {
@@ -14827,7 +14827,7 @@
     },
     "/agent/jobs/resume": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobResume",
         "requestBody": {
           "content": {
@@ -14887,7 +14887,7 @@
     },
     "/agent/jobs/delete": {
       "post": {
-        "description": "仅操作已认证工作区；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
+        "description": "仅操作已认证工作空间；查询需要uns:read，写操作需要uns:write。任务负责人来自API key真实用户；创建无自动重试。",
         "operationId": "PlatformV2AgentJobDelete",
         "requestBody": {
           "content": {
@@ -15127,7 +15127,7 @@
     },
     "/agent/canvases/list": {
       "post": {
-        "description": "仅列出当前工作区画布元数据，可按平台会话筛选；page、size必填，size为1至100，需要uns:read",
+        "description": "仅列出当前工作空间画布元数据，可按平台会话筛选；page、size必填，size为1至100，需要uns:read",
         "operationId": "PlatformV2AgentCanvasList",
         "requestBody": {
           "content": {
@@ -15168,7 +15168,7 @@
             "description": ""
           }
         },
-        "summary": "分页查找工作区画布",
+        "summary": "分页查找工作空间画布",
         "tags": [
           "Agent"
         ],
@@ -15187,7 +15187,7 @@
     },
     "/agent/library/list": {
       "post": {
-        "description": "分页查询当前工作区共享卡片模板，标签按任一匹配并可搜索标题，需要uns:read",
+        "description": "分页查询当前工作空间共享卡片模板，标签按任一匹配并可搜索标题，需要uns:read",
         "operationId": "PlatformV2AgentLibraryList",
         "requestBody": {
           "content": {
@@ -15307,7 +15307,7 @@
     },
     "/agent/library/create": {
       "post": {
-        "description": "创建当前工作区模板，同cardKey相同内容复用原条目，不同内容返回409；不会覆盖旧模板，需要uns:write",
+        "description": "创建当前工作空间模板，同cardKey相同内容复用原条目，不同内容返回409；不会覆盖旧模板，需要uns:write",
         "operationId": "PlatformV2AgentLibraryCreate",
         "requestBody": {
           "content": {
@@ -15427,7 +15427,7 @@
     },
     "/agent/library/delete": {
       "post": {
-        "description": "按已确认的库条目ID删除当前工作区模板，需要uns:write",
+        "description": "按已确认的库条目ID删除当前工作空间模板，需要uns:write",
         "operationId": "PlatformV2AgentLibraryDelete",
         "requestBody": {
           "content": {
@@ -15607,7 +15607,7 @@
     },
     "/agent/analyses/get": {
       "post": {
-        "description": "按runId仅读取当前负责人在工作区内的即时分析状态、错误和结果；无权读取其他人的运行，需要uns:read",
+        "description": "按runId仅读取当前负责人在工作空间内的即时分析状态、错误和结果；无权读取其他人的运行，需要uns:read",
         "operationId": "PlatformV2AgentAnalysisGet",
         "requestBody": {
           "content": {
@@ -16583,7 +16583,7 @@
           },
           "ownerAppId": {
             "type": "string",
-            "description": "集合所属 App；与当前 appId 相同为自有集合，不同为其他 App 授权来的集合；工作区集合省略。"
+            "description": "集合所属 App；与当前 appId 相同为自有集合，不同为其他 App 授权来的集合；工作空间集合省略。"
           },
           "name": {
             "type": "string",
@@ -16598,7 +16598,7 @@
             "items": {
               "type": "string"
             },
-            "description": "集合所在目录自工作区根开始的目录名，与 appCollectionsEnsure 的 directoryPath 同形；集合在根下时为 []。"
+            "description": "集合所在目录自工作空间根开始的目录名，与 appCollectionsEnsure 的 directoryPath 同形；集合在根下时为 []。"
           }
         },
         "required": [
@@ -23412,12 +23412,12 @@
               "reads": {
                 "type": "integer",
                 "minimum": 1,
-                "description": "本工作区在单个 UNS 副本上的并发读名额。"
+                "description": "本工作空间在单个 UNS 副本上的并发读名额。"
               },
               "writes": {
                 "type": "integer",
                 "minimum": 1,
-                "description": "本工作区在单个 UNS 副本上的并发写名额。"
+                "description": "本工作空间在单个 UNS 副本上的并发写名额。"
               },
               "queueMs": {
                 "type": "integer",

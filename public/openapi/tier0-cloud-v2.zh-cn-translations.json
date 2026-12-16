@@ -106,7 +106,7 @@
   "INVALID_CREDENTIAL / CAPABILITY_INVALID_REQUEST / CAPABILITY_FORBIDDEN / CAPABILITY_UNAVAILABLE / CAPABILITY_INTERNAL_ERROR": "INVALID_CREDENTIAL / CAPABILITY_INVALID_REQUEST / CAPABILITY_FORBIDDEN / CAPABILITY_UNAVAILABLE / CAPABILITY_INTERNAL_ERROR",
   "Proof expiry must follow checkedAt. Cross-field chronological ordering is a semantic constraint checked by consumers in addition to this structural JSON Schema.": "证明到期必须遵循checkedAt。跨字段时间顺序是除了这种结构性 JSON Schema 之外由消费者检查的语义约束。",
   "State reports publication and assessed prerequisites only; ready never grants resource access or confirms an actual execution.": "国家仅报告发布和评估先决条件；就绪从不授予资源访问权限或确认实际执行。",
-  "Recipient display name (nickName, falling back to userName); an empty string when the recipient is not a member of this Workspace or the name cannot be looked up for now": "收件人显示名称（昵称，回退到用户名）；当收件人不是此工作区的成员或暂时无法查找名称时为空字符串",
+  "Recipient display name (nickName, falling back to userName); an empty string when the recipient is not a member of this Workspace or the name cannot be looked up for now": "收件人显示名称（昵称，回退到用户名）；当收件人不是此工作空间的成员或暂时无法查找名称时为空字符串",
   "Page number, 1-based; defaults to 1 when omitted, an explicit value must be >= 1": "页码，从 1 开始；省略时默认为 1，显式值必须 >= 1",
   "Filter by message ID (a large integer carried as string, a positive integer); omitted or empty string means no filter": "按消息ID过滤（字符串携带的大整数，正整数）；省略或空字符串表示没有过滤器",
   "API version of the requested HTTP entry point": "请求的 HTTP 入口点的 API 版本",
