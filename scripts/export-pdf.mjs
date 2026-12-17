@@ -111,10 +111,35 @@ async function launchBrowser() {
 }
 
 let browser;
+let shuttingDown = false;
+async function cleanupAndExit(signal) {
+	if (shuttingDown) return;
+	shuttingDown = true;
+	const forceExit = setTimeout(() => process.exit(143), 4000);
+	forceExit.unref?.();
+	try {
+		if (browser) await browser.close().catch(() => {});
+		if (!process.env.PDF_BASE_URL) await closeServer().catch(() => {});
+	} finally {
+		clearTimeout(forceExit);
+		process.exit(signal === 'SIGINT' ? 130 : 143);
+	}
+}
+process.once('SIGTERM', () => {
+	void cleanupAndExit('SIGTERM');
+});
+process.once('SIGINT', () => {
+	void cleanupAndExit('SIGINT');
+});
 try {
 	if (process.env.PDF_BASE_URL) baseUrl = process.env.PDF_BASE_URL.replace(/\/$/, '');
 	else await listen();
+	if (shuttingDown) process.exit(143);
 	browser = await launchBrowser();
+	if (shuttingDown) {
+		await browser.close().catch(() => {});
+		process.exit(143);
+	}
 	for (const locale of localeIds) for (const edition of editionIds) {
 		const language = MANUAL_LOCALES[locale];
 		const outputPath = resolve(root, process.env.PDF_OUTPUT_PATH || `dist/tier0-docs-${locale}-${edition}.pdf`);
