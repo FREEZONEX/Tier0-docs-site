@@ -1,0 +1,86 @@
+name: Sync docsbot chunks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: docsbot-chunks-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check bot repository token
+        env:
+          BOT_REPO_TOKEN: ${{ secrets.BOT_REPO_TOKEN }}
+        run: test -n "$BOT_REPO_TOKEN"
+
+      - name: Check out documentation
+        uses: actions/checkout@v4
+        with:
+          path: docs
+          persist-credentials: false
+
+      - name: Check out bot repository
+        uses: actions/checkout@v4
+        with:
+          repository: 2Emma-zhou/enterprisebot
+          ref: main
+          token: ${{ secrets.BOT_REPO_TOKEN }}
+          path: bot
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: bot/requirements.txt
+
+      - name: Install embedding dependency
+        run: python -m pip install sentence-transformers
+
+      - name: Build English and Chinese chunks
+        working-directory: bot
+        run: python scripts/build_starlight_chunks.py --docs-root ../docs/src/content/docs --data-dir data --batch-size 16
+
+      - name: Validate chunks
+        working-directory: bot
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for lang in ('en', 'zh'):
+              path = Path(f'data/doc_chunks.{lang}.json')
+              chunks = json.loads(path.read_text(encoding='utf-8'))
+              assert isinstance(chunks, list) and chunks, f'{path}: no chunks'
+              for index, chunk in enumerate(chunks, 1):
+                  assert chunk.get('lang') == lang, (path, index, 'lang')
+                  assert len(chunk.get('embedding', [])) == 1024, (path, index, 'embedding')
+                  assert chunk.get('content'), (path, index, 'content')
+                  if lang == 'zh':
+                      assert chunk.get('url', '').startswith('/zh-cn/'), (path, index, 'url')
+              print(f'{path}: {len(chunks)} valid chunks')
+          PY
+
+      - name: Push updated chunks
+        working-directory: bot
+        env:
+          BOT_REPO_TOKEN: ${{ secrets.BOT_REPO_TOKEN }}
+          DOCS_SHA: ${{ github.sha }}
+        run: |
+          git add -- data/doc_chunks.en.json data/doc_chunks.zh.json
+          if git diff --cached --quiet; then
+            echo 'Chunk files have no changes.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update docsbot chunks from docs $DOCS_SHA"
+          authorization=$(printf 'x-access-token:%s' "$BOT_REPO_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $authorization" push origin HEAD:main
