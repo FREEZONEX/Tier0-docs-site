@@ -56,7 +56,14 @@ function runExporter(locale, edition, title, outputPath, baseUrl, signal) {
 			stdio: ['ignore', 'pipe', 'pipe'],
 		});
 		let output = '';
-		const stopExporter = () => child.kill('SIGTERM');
+		let forceKillTimer;
+		const stopExporter = () => {
+			child.kill('SIGTERM');
+			forceKillTimer = setTimeout(() => {
+				if (!child.killed && child.exitCode === null) child.kill('SIGKILL');
+			}, 5000);
+			forceKillTimer.unref?.();
+		};
 		signal.addEventListener('abort', stopExporter, { once: true });
 		for (const stream of [child.stdout, child.stderr]) {
 			stream.on('data', (chunk) => {
@@ -64,10 +71,12 @@ function runExporter(locale, edition, title, outputPath, baseUrl, signal) {
 			});
 		}
 		child.once('error', (error) => {
+			clearTimeout(forceKillTimer);
 			signal.removeEventListener('abort', stopExporter);
 			rejectRun(error);
 		});
 		child.once('close', (code) => {
+			clearTimeout(forceKillTimer);
 			signal.removeEventListener('abort', stopExporter);
 			if (signal.aborted) rejectRun(signal.reason);
 			else if (code === 0) resolveRun();
@@ -164,12 +173,38 @@ async function sendStatic(response, url) {
 		'content-type': mimeTypes[extname(filePath)] ?? 'application/octet-stream',
 		'content-length': info.size,
 		'cache-control': extname(filePath) === '.html' ? 'no-cache' : 'public, max-age=3600',
+		'x-content-type-options': 'nosniff',
 	});
-	createReadStream(filePath).pipe(response);
+	const stream = createReadStream(filePath);
+	stream.once('error', (error) => {
+		console.error(error);
+		if (!response.headersSent) sendText(response, 500, 'Server error.');
+		else response.destroy();
+	});
+	response.once('close', () => {
+		if (!stream.destroyed) stream.destroy();
+	});
+	stream.pipe(response);
 }
 
-const server = createServer((request, response) => {
-	const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
+export function parseRequestUrl(rawUrl) {
+	const target = typeof rawUrl === 'string' && rawUrl.length > 0 ? rawUrl : '/';
+	if (target.startsWith('//') || !target.startsWith('/')) {
+		return null;
+	}
+	try {
+		return new URL(target, 'http://localhost');
+	} catch {
+		return null;
+	}
+}
+
+export function handleRequest(request, response) {
+	const url = parseRequestUrl(request.url);
+	if (!url) {
+		sendText(response, 400, 'Invalid request URL.');
+		return;
+	}
 	if (url.pathname === '/healthz') {
 		if (request.method !== 'GET' && request.method !== 'HEAD') return sendText(response, 405, 'Method not allowed.');
 		response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
@@ -187,7 +222,9 @@ const server = createServer((request, response) => {
 		if (!response.headersSent) sendText(response, 500, 'Server error.');
 		else response.destroy();
 	});
-});
+}
+
+const server = createServer(handleRequest);
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	if (!existsSync(join(distDir, 'index.html'))) {
