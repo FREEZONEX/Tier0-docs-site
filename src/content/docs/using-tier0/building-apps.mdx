@@ -60,14 +60,14 @@ To access a role-controlled application in **Launchpad**, you must have applicat
 ### Version Management
 Applications exist on Tier0 in 3 shapes.
 - **Unpublished**: The latest state of the application. Changes on this version will not affect other versions if not deployed.
-- **Snapshot**: Saves the application at the time of taking the snapshot. Deploying a snapshot version takes down the current **Active** version.
+- **Snapshot** saves the app as it was when you took the snapshot. Tier0 saves the source code in the background. You can select the snapshot for deployment once the source code is ready.
 - **Published**: The current online version of the application.
 
 :::tip[Version switch]
-- Deploy a draft, the active application updates to a newer version.
-- Deploy a snapshot, the active application rolls back to an earlier version.
+- Deploy the unpublished version to put your latest changes online.
+- Choose a snapshot newer than the live version to upgrade the app, or an older one to roll it back.
 :::
-:::note[Where are snashots?]
+:::note[Where are snapshots?]
 - You can save snapshots on the application preview page.
 - Saved snapshots can be found on **Preview** > **Settings** > **Version**.
 :::
