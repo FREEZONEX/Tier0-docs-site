@@ -1,5 +1,8 @@
 .git
+.github
 .astro
+.claude
+.vscode
 node_modules
 dist
 .domain-verify-dist
@@ -7,5 +10,6 @@ dist
 output
 tmp
 *.log
+npm-debug.log*
 .env
 .env.*
